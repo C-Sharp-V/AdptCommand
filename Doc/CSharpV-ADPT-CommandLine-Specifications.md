@@ -75,7 +75,7 @@ The application works as follows:
     - `Name` is set to the name of the documentation file without extension.
     - The application gets the assembly version (see the [Assembly Version](#assembly-version) section).
     - The application writes to the file an envelope with the current format version, whose contract is the object serialized with the data model serializer, `DataModelJsonContext.Default.AssemblyContract`, into the same JSON writer as the envelope (see the [Code Contract File Format](#code-contract-file-format) section). The whole file is therefore indented in the same way. The file is then closed.
-  * If an error occurred while filling the file the application tries to delete the file, ignoring errors, and exits with code `ContractInitFailed`.
+  * If an error occurred while filling the file the application tries to delete the file, ignoring errors, reports an error with message `Unable to initialize the default contract.` and exits with code `ContractInitFailed`.
 + Streams are opened.
   * The documentation file is opened with read, shared access.
   * The code contract file is opened with read, shared access, its content is read in full, and the file is closed.

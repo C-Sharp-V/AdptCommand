@@ -1,6 +1,7 @@
 namespace CSharpV.Adpt.Command.Test;
 
 using System;
+using System.Text.Json;
 using NUnit.Framework;
 
 [TestFixture]
@@ -16,17 +17,17 @@ internal sealed class EnvelopeTests
     private const string MissingContract = $"{{{FormatVersionProperty}}}";
     private const string FormatVersionNumber = $$"""{"FormatVersion":1,{{ContractProperty}}}""";
     private const string FormatVersionNull = $$"""{"FormatVersion":null,{{ContractProperty}}}""";
-    private const string ContractString = $$"""{{{FormatVersionProperty}}},"Contract":"Text"}""";
-    private const string ContractArray = $$"""{{{FormatVersionProperty}}},"Contract":[]}""";
-    private const string ContractNull = $$"""{{{FormatVersionProperty}}},"Contract":null}""";
-    private const string ExtraProperty = $$"""{{{FormatVersionProperty}}},{{ContractProperty}},"Extra":0}""";
+    private const string ContractString = $$"""{{{FormatVersionProperty}},"Contract":"Text"}""";
+    private const string ContractArray = $$"""{{{FormatVersionProperty}},"Contract":[]}""";
+    private const string ContractNull = $$"""{{{FormatVersionProperty}},"Contract":null}""";
+    private const string ExtraProperty = $$"""{{{FormatVersionProperty}},{{ContractProperty}},"Extra":0}""";
     private const string WrongCase = $$"""{"formatVersion":"{{Sample.FormatVersion}}",{{ContractProperty}}}""";
-    private const string DuplicateFormatVersion = $$"""{{{FormatVersionProperty}}},{{FormatVersionProperty}},{{ContractProperty}}}""";
-    private const string DuplicateContract = $$"""{{{FormatVersionProperty}}},{{ContractProperty}},{{ContractProperty}}}""";
-    private const string TrailingComma = $$"""{{{FormatVersionProperty}}},{{ContractProperty}},}""";
+    private const string DuplicateFormatVersion = $$"""{{{FormatVersionProperty}},{{FormatVersionProperty}},{{ContractProperty}}}""";
+    private const string DuplicateContract = $$"""{{{FormatVersionProperty}},{{ContractProperty}},{{ContractProperty}}}""";
+    private const string TrailingComma = $$"""{{{FormatVersionProperty}},{{ContractProperty}},}""";
     private const string Comment = $$"""{/* Comment */{{FormatVersionProperty}},{{ContractProperty}}}""";
-    private const string TrailingContent = $$"""{{{FormatVersionProperty}}},{{ContractProperty}}}{}""";
-    private const string ReversedOrder = $$"""{{{ContractProperty}}},{{FormatVersionProperty}}}""";
+    private const string TrailingContent = $$"""{{{FormatVersionProperty}},{{ContractProperty}}}{}""";
+    private const string ReversedOrder = $$"""{{{ContractProperty}},{{FormatVersionProperty}}}""";
     private const string Indented = $$"""
         {
             {{FormatVersionProperty}},
@@ -66,6 +67,28 @@ internal sealed class EnvelopeTests
         Assert.That(Output.ErrorText, Is.EqualTo(Sample.Lines($"File '{ContractPath}' is not a valid code contract file.")));
         Assert.That(Output.OutText, Is.Empty);
         Assert.That(Folder.ReadText(Sample.ContractFileName), Is.EqualTo(envelope));
+    }
+
+    [TestCase(NotAnObject)]
+    [TestCase(StringValue)]
+    [TestCase(MissingFormatVersion)]
+    [TestCase(MissingContract)]
+    [TestCase(FormatVersionNumber)]
+    [TestCase(FormatVersionNull)]
+    [TestCase(ContractString)]
+    [TestCase(ContractArray)]
+    [TestCase(ContractNull)]
+    [TestCase(ExtraProperty)]
+    [TestCase(WrongCase)]
+    [TestCase(DuplicateFormatVersion)]
+    [TestCase(DuplicateContract)]
+    [TestCase(ReversedOrder)]
+    [TestCase(Indented)]
+    public void TestCaseIsValidJson(string envelope)
+    {
+        using JsonDocument Document = JsonDocument.Parse(envelope);
+
+        Assert.That(Document.RootElement.ValueKind, Is.Not.EqualTo(JsonValueKind.Undefined));
     }
 
     [Test]
