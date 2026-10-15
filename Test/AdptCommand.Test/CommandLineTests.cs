@@ -1,6 +1,7 @@
 namespace CSharpV.Adpt.Command.Test;
 
 using System;
+using System.Linq;
 using NUnit.Framework;
 
 [TestFixture]
@@ -76,6 +77,36 @@ internal sealed class CommandLineTests
         Assert.That(Code, Is.EqualTo((int)ExitCode.InvalidCommandLine));
         Assert.That(Output.ErrorText, Is.Not.Empty);
         Assert.That(Folder.Exists(Sample.ContractFileName), Is.False);
+    }
+
+    [Test]
+    public void TestMisspelledOption()
+    {
+        using TestFolder Folder = new();
+        string DocumentationPath = Folder.WriteText(Sample.DocumentationFileName, Sample.ValidDocumentation);
+        string ContractPath = Folder.GetPath(Sample.ContractFileName);
+
+        using TestConsole Output = new();
+        int Code = Program.Run(Output, [DocumentationPath, ContractPath, "--verbos"]);
+
+        using IDisposable Scope = Assert.EnterMultipleScope();
+        Assert.That(Code, Is.EqualTo((int)ExitCode.InvalidCommandLine));
+        Assert.That(Output.ErrorLines.Skip(1), Is.EqualTo([string.Empty, "Did you mean this?", "    verbose"]));
+    }
+
+    [Test]
+    public void TestUnknownOptionWithoutSuggestion()
+    {
+        using TestFolder Folder = new();
+        string DocumentationPath = Folder.WriteText(Sample.DocumentationFileName, Sample.ValidDocumentation);
+        string ContractPath = Folder.GetPath(Sample.ContractFileName);
+
+        using TestConsole Output = new();
+        int Code = Program.Run(Output, [DocumentationPath, ContractPath, "--zzzzzzzzzzzzzzzz"]);
+
+        using IDisposable Scope = Assert.EnterMultipleScope();
+        Assert.That(Code, Is.EqualTo((int)ExitCode.InvalidCommandLine));
+        Assert.That(Output.ErrorLines, Has.Count.EqualTo(1));
     }
 
     [TestCase("--max-pattern-to-display=abc")]

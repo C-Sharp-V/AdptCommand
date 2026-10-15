@@ -82,8 +82,8 @@
         <PackageReference Include="C-Sharp-V.AdptCore" Version="1.0.0" Condition="'$(Configuration)|$(Platform)'!='Debug|x64'" />
     </ItemGroup>
 
-    <Target Name="PostBuild" AfterTargets="PostBuildEvent" Condition="'$(SolutionDir)'!='*Undefined*'">
-
+    <!-- The condition on SolutionDir.EndsWidth protects from stryker tests that are run in the project folder, not the solution folder. -->
+    <Target Name="PostBuild" AfterTargets="PostBuildEvent" Condition="'$(SolutionDir)'!='' And '$(SolutionDir)'!='*Undefined*' And !$(SolutionDir.TrimEnd('\').EndsWith('$(MSBuildProjectName)\$(MSBuildProjectName)'))">
         <ItemGroup>
             <None Remove="@(None)" />
         </ItemGroup>

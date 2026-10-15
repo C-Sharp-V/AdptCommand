@@ -1,6 +1,7 @@
 namespace CSharpV.Adpt.Command;
 
 using System;
+using System.Diagnostics;
 using System.IO;
 using System.Reflection;
 
@@ -19,7 +20,10 @@ internal static class AssemblyVersionReader
     {
         try
         {
-            return AssemblyName.GetAssemblyName(Path.ChangeExtension(documentationPath, ".dll")).Version?.ToString() ?? string.Empty;
+            Version? AssemblyVersion = AssemblyName.GetAssemblyName(Path.ChangeExtension(documentationPath, ".dll")).Version;
+            Debug.Assert(AssemblyVersion is not null, "An assembly name read from a file always has a version: the manifest stores it as four fixed numbers, 0.0.0.0 if none was specified.");
+
+            return AssemblyVersion.ToString();
         }
         catch (Exception args) when (args is not OutOfMemoryException)
         {

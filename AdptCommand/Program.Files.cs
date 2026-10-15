@@ -1,6 +1,7 @@
 namespace CSharpV.Adpt.Command;
 
 using System;
+using System.Diagnostics;
 using System.IO;
 using CSharpV.Models;
 
@@ -13,10 +14,8 @@ using CSharpV.Models;
 /// </remarks>
 internal partial class Program
 {
-    private bool TryCreateContractFile(MessagePrinter printer, out string version, out ExitCode code)
+    private bool TryCreateContractFile(MessagePrinter printer, out ExitCode code)
     {
-        version = string.Empty;
-
         if (!TryWriteFile(ContractPath, FileMode.CreateNew, p => { }))
         {
             printer.PrintError($"Unable to create file '{ContractPath}'.");
@@ -24,8 +23,8 @@ internal partial class Program
             return false;
         }
 
-        version = AssemblyVersionReader.Read(DocumentationPath);
-        AssemblyContract Contract = AssemblyContract.Empty with { Name = Path.GetFileNameWithoutExtension(DocumentationPath), Version = version };
+        string Version = AssemblyVersionReader.Read(DocumentationPath);
+        AssemblyContract Contract = AssemblyContract.Empty with { Name = Path.GetFileNameWithoutExtension(DocumentationPath), Version = Version };
 
         if (!TryWriteFile(ContractPath, FileMode.Truncate, p => ContractEnvelope.Write(p, Contract)))
         {
@@ -39,12 +38,11 @@ internal partial class Program
         return true;
     }
 
-    // File.ReadAllBytes opens the file with read, shared access.
-    private static bool TryReadFile(MessagePrinter printer, string path, out byte[] content)
+    private bool TryReadFile(MessagePrinter printer, string path, out byte[] content)
     {
         try
         {
-            content = File.ReadAllBytes(path);
+            content = files.ReadAllBytes(path);
             return true;
         }
         catch (Exception args) when (args is not OutOfMemoryException)
@@ -59,6 +57,8 @@ internal partial class Program
     {
         if (!ContractEnvelope.TryRead(content, out string FormatVersion, out contract))
         {
+            Debug.Assert(FormatVersion.Length == 0, "When returning false TryRead also return the empty string in FormatVersion.");
+
             printer.PrintError($"File '{ContractPath}' is not a valid code contract file.");
             code = ExitCode.InvalidContractFormat;
             return false;
@@ -82,11 +82,11 @@ internal partial class Program
         output.CopyTo(Copy);
         byte[] ContractBytes = Copy.ToArray();
 
-        string FullContractPath = Path.GetFullPath(ContractPath);
-        string TemporaryPath = Path.Combine(Path.GetDirectoryName(FullContractPath) ?? string.Empty, $"{Path.GetFileName(FullContractPath)}.{Path.GetRandomFileName()}.tmp");
+        // A suffix to the contract file name keeps the temporary file in the same directory.
+        string TemporaryPath = $"{ContractPath}.{Path.GetRandomFileName()}.tmp";
 
         if (TryWriteFile(TemporaryPath, FileMode.CreateNew, p => ContractEnvelope.Write(p, ContractBytes)) &&
-            TryReplaceFile(TemporaryPath, FullContractPath))
+            TryReplaceFile(TemporaryPath, ContractPath))
         {
             return true;
         }
@@ -95,11 +95,11 @@ internal partial class Program
         return false;
     }
 
-    private static bool TryWriteFile(string path, FileMode mode, Action<Stream> write)
+    private bool TryWriteFile(string path, FileMode mode, Action<Stream> write)
     {
         try
         {
-            using FileStream Stream = new(path, mode, FileAccess.Write, FileShare.None);
+            using Stream Stream = files.OpenWrite(path, mode);
             write(Stream);
             return true;
         }
@@ -109,11 +109,11 @@ internal partial class Program
         }
     }
 
-    private static bool TryReplaceFile(string sourcePath, string destinationPath)
+    private bool TryReplaceFile(string sourcePath, string destinationPath)
     {
         try
         {
-            File.Move(sourcePath, destinationPath, overwrite: true);
+            files.Move(sourcePath, destinationPath);
             return true;
         }
         catch (Exception args) when (args is not OutOfMemoryException)
@@ -122,11 +122,11 @@ internal partial class Program
         }
     }
 
-    private static void TryDeleteFile(string path)
+    private void TryDeleteFile(string path)
     {
         try
         {
-            File.Delete(path);
+            files.Delete(path);
         }
         catch (Exception args) when (args is not OutOfMemoryException)
         {

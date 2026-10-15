@@ -1,6 +1,7 @@
 namespace CSharpV.Adpt.Command;
 
 using System;
+using System.Diagnostics;
 using System.IO;
 using System.Text.Json;
 using CSharpV.Models;
@@ -69,46 +70,68 @@ internal static class ContractEnvelope
     private static bool TryReadEnvelope(ReadOnlySpan<byte> json, out string formatVersion, out byte[] contract)
     {
         Utf8JsonReader Reader = new(json);
-        string? FoundVersion = null;
-        byte[]? FoundContract = null;
 
-        bool IsValid = Reader.Read() &&
-                       Reader.TokenType == JsonTokenType.StartObject &&
-                       TryReadProperties(ref Reader, json, ref FoundVersion, ref FoundContract) &&
-                       !Reader.Read();
+        bool IsStartObject = Reader.Read() & Reader.TokenType == JsonTokenType.StartObject;
+        if (IsStartObject)
+        {
+            string? FoundVersion = null;
+            byte[]? FoundContract = null;
 
-        formatVersion = FoundVersion ?? string.Empty;
-        contract = FoundContract ?? [];
-        return IsValid && FoundVersion is not null && FoundContract is not null;
+            TryReadProperties(ref Reader, json, ref FoundVersion, ref FoundContract);
+
+            if (!Reader.Read() && FoundVersion is not null && FoundContract is not null)
+            {
+                formatVersion = FoundVersion;
+                contract = FoundContract;
+                return true;
+            }
+        }
+
+        formatVersion = string.Empty;
+        contract = [];
+        return false;
     }
 
-    private static bool TryReadProperties(ref Utf8JsonReader reader, ReadOnlySpan<byte> json, ref string? formatVersion, ref byte[]? contract)
+    private static void TryReadProperties(ref Utf8JsonReader reader, ReadOnlySpan<byte> json, ref string? formatVersion, ref byte[]? contract)
     {
-        while (reader.Read() && reader.TokenType == JsonTokenType.PropertyName)
+        ReadToken(ref reader);
+
+        while (reader.TokenType == JsonTokenType.PropertyName)
         {
             if (reader.ValueTextEquals(FormatVersionName))
             {
-                if (formatVersion is not null || !reader.Read() || reader.TokenType != JsonTokenType.String)
-                    return false;
+                if (formatVersion is not null || !ReadValue(ref reader, JsonTokenType.String))
+                    return;
 
-                formatVersion = reader.GetString() ?? string.Empty;
+                string? Value = reader.GetString();
+                Debug.Assert(Value is not null, "GetString returns null only for a null token, and the token was checked to be a string.");
+
+                formatVersion = Value;
             }
             else if (reader.ValueTextEquals(ContractName))
             {
-                if (contract is not null || !reader.Read() || reader.TokenType != JsonTokenType.StartObject)
-                    return false;
+                if (contract is not null || !ReadValue(ref reader, JsonTokenType.StartObject))
+                    return;
 
                 int Start = (int)reader.TokenStartIndex;
                 reader.Skip();
                 contract = json[Start..(int)reader.BytesConsumed].ToArray();
             }
-            else
-            {
-                return false;
-            }
-        }
 
-        return reader.TokenType == JsonTokenType.EndObject;
+            ReadToken(ref reader);
+        }
+    }
+
+    private static bool ReadValue(ref Utf8JsonReader reader, JsonTokenType expectedType)
+    {
+        ReadToken(ref reader);
+        return reader.TokenType == expectedType;
+    }
+
+    private static void ReadToken(ref Utf8JsonReader reader)
+    {
+        bool HasToken = reader.Read();
+        Debug.Assert(HasToken, "Inside an object, Read throws a JsonException at the end of the input instead of returning false, because the reader is given the final block.");
     }
 
     private static Utf8JsonWriter CreateWriter(Stream stream)
@@ -122,10 +145,7 @@ internal static class ContractEnvelope
     }
 
     private static void WriteEnd(Utf8JsonWriter writer)
-    {
-        writer.WriteEndObject();
-        writer.Flush();
-    }
+        => writer.WriteEndObject();
 
     private static ReadOnlySpan<byte> Utf8ByteOrderMark => [0xEF, 0xBB, 0xBF];
 

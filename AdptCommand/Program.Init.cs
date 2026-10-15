@@ -1,14 +1,16 @@
 ﻿namespace CSharpV.Adpt.Command;
 
 using System.ComponentModel.DataAnnotations;
+using System.Linq;
 using McMaster.Extensions.CommandLineUtils;
 
 /// <summary>
 /// The ADPT command line application.
 /// </summary>
+/// <param name="files">The operations of the application on files.</param>
 [Command(Name = "adpt", Description = "Converts a documentation file to a code contract file.")]
 [HelpOption]
-internal partial class Program
+internal partial class Program(IFileOperations files)
 {
     #region Init
     /// <summary>
@@ -19,13 +21,49 @@ internal partial class Program
     public static int Main(string[] arguments) => Run(PhysicalConsole.Singleton, arguments);
 
     /// <summary>
-    /// Runs the application with the specified console.
+    /// Runs the application with the specified console, on the files of the file system.
     /// </summary>
     /// <param name="console">The console that receives the output of the application.</param>
     /// <param name="arguments">Command-line arguments.</param>
     /// <returns>The exit code: zero if no error occurred; otherwise, the code of the error.</returns>
     internal static int Run(IConsole console, string[] arguments)
-        => CommandLineApplication.Execute<Program>(console, arguments);
+        => Run(console, PhysicalFileOperations.Instance, arguments);
+
+    /// <summary>
+    /// Runs the application with the specified console and file operations.
+    /// </summary>
+    /// <param name="console">The console that receives the output of the application.</param>
+    /// <param name="files">The operations of the application on files.</param>
+    /// <param name="arguments">Command-line arguments.</param>
+    /// <returns>The exit code: zero if no error occurred; otherwise, the code of the error.</returns>
+    internal static int Run(IConsole console, IFileOperations files, string[] arguments)
+    {
+        using CommandLineApplication<Program> Application = new(console);
+        _ = Application.Conventions.UseDefaultConventions().UseConstructorInjection(new ApplicationServices(files));
+
+        try
+        {
+            return Application.Execute(arguments);
+        }
+        catch (CommandParsingException args)
+        {
+            PrintParsingError(console, args);
+            return (int)ExitCode.InvalidCommandLine;
+        }
+    }
+
+    // This is what CommandLineApplication.Execute<T> does, which cannot be used with additional services for constructor injection.
+    private static void PrintParsingError(IConsole console, CommandParsingException exception)
+    {
+        console.Error.WriteLine(exception.Message);
+
+        if (exception is UnrecognizedCommandParsingException Unrecognized && Unrecognized.NearestMatches.FirstOrDefault() is string NearestMatch)
+        {
+            console.Error.WriteLine();
+            console.Error.WriteLine("Did you mean this?");
+            console.Error.WriteLine($"    {NearestMatch}");
+        }
+    }
     #endregion
 
     #region Properties
@@ -34,14 +72,14 @@ internal partial class Program
     /// </summary>
     [Argument(0, Name = "documentation", Description = "The path to the documentation file.")]
     [Required]
-    public string DocumentationPath { get; init; } = string.Empty;
+    public required string DocumentationPath { get; init; }
 
     /// <summary>
     /// Gets the path to the code contract file.
     /// </summary>
     [Argument(1, Name = "contract", Description = "The path to the code contract file, created if it doesn't exist.")]
     [Required]
-    public string ContractPath { get; init; } = string.Empty;
+    public required string ContractPath { get; init; }
 
     /// <summary>
     /// Gets a value indicating whether messages of all levels are printed. The default is <see langword="false"/>.

@@ -23,22 +23,19 @@ internal partial class Program
 
     private ExitCode Execute(MessagePrinter printer)
     {
-        if (!File.Exists(DocumentationPath))
+        if (!files.Exists(DocumentationPath))
         {
             printer.PrintError($"File '{DocumentationPath}' does not exist.");
             return ExitCode.NoDocumentationFile;
         }
 
-        bool IsContractCreated = !File.Exists(ContractPath);
-        string Version = string.Empty;
-
-        return IsContractCreated && !TryCreateContractFile(printer, out Version, out ExitCode CreationCode)
+        return !files.Exists(ContractPath) && !TryCreateContractFile(printer, out ExitCode CreationCode)
             ? CreationCode
-            : ConvertAndUpdate(printer, Version, IsContractCreated);
+            : ConvertAndUpdate(printer);
     }
 
     // Both files are read in full, then closed, before the conversion.
-    private ExitCode ConvertAndUpdate(MessagePrinter printer, string version, bool isContractCreated)
+    private ExitCode ConvertAndUpdate(MessagePrinter printer)
     {
         if (!TryReadFile(printer, DocumentationPath, out byte[] DocumentationContent) ||
             !TryReadFile(printer, ContractPath, out byte[] ContractContent))
@@ -49,11 +46,11 @@ internal partial class Program
         if (!TryExtractContract(printer, ContractContent, out byte[] ContractBytes, out ExitCode FormatCode))
             return FormatCode;
 
-        string Version = isContractCreated ? version : AssemblyVersionReader.Read(DocumentationPath);
+        string Version = AssemblyVersionReader.Read(DocumentationPath);
         ConverterOptions Options = new() { Version = Version, DisplayAlteredMethods = IsDisplayAlteredMethods };
 
-        using MemoryStream DocumentationStream = new(DocumentationContent, writable: false);
-        using MemoryStream ContractStream = new(ContractBytes, writable: false);
+        using MemoryStream DocumentationStream = new(DocumentationContent);
+        using MemoryStream ContractStream = new(ContractBytes);
         using Converter Converter = ConverterFactory.Create(DocumentationStream, ContractStream, Options, printer.Print);
 
         if (!TryConvert(Converter, printer))
