@@ -27,6 +27,10 @@
     </ItemGroup>
 
     <ItemGroup>
+        <EmbeddedResource Include="TestData\*.xml;TestData\*.json" LogicalName="TestData.%(Filename)%(Extension)" />
+    </ItemGroup>
+
+    <ItemGroup>
         <PackageReference Include="dlebansais.IDisposableAnalyzers" Version="4.0.8.17">
             <PrivateAssets>all</PrivateAssets>
             <IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>

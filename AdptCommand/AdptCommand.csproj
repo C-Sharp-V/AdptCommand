@@ -44,6 +44,10 @@
     <ItemGroup>
         <None Include="..\.editorconfig" Link=".editorconfig" />
     </ItemGroup>
+
+    <ItemGroup>
+        <InternalsVisibleTo Include="AdptCommand.Test" />
+    </ItemGroup>
     
     <ItemGroup>
         <InternalsVisibleTo Include="AdptCommand.Test" />
