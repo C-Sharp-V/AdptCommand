@@ -8,7 +8,7 @@ using McMaster.Extensions.CommandLineUtils;
 /// The ADPT command line application.
 /// </summary>
 /// <param name="files">The operations of the application on files.</param>
-[Command(Name = "adpt", Description = "Converts a documentation file to a code contract file.")]
+[Command(Name = "adpt", Description = "Converts a documentation file to a code contract file, or merges it into an existing one to update method preconditions.")]
 [HelpOption]
 internal partial class Program(IFileOperations files)
 {

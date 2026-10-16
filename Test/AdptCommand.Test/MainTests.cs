@@ -13,7 +13,7 @@ internal sealed class MainTests
     [NonParallelizable]
     public void TestHelp()
     {
-        const string Description = "Converts a documentation file to a code contract file.";
+        const string Description = "Converts a documentation file to a code contract file, or merges it into an existing one to update method preconditions.";
 
         using StringWriter Out = new(CultureInfo.InvariantCulture);
         int Code = RunMain(Out, TextWriter.Null, ["--help"]);
