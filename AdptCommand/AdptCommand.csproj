@@ -76,8 +76,8 @@
     </ItemGroup>
 
     <ItemGroup>
-        <PackageReference Include="C-Sharp-V.AdptCore-Debug" Version="1.0.0" Condition="'$(Configuration)|$(Platform)'=='Debug|x64' And '$(SolutionDir)'!=''" />
-        <PackageReference Include="C-Sharp-V.AdptCore" Version="1.0.0" Condition="'$(Configuration)|$(Platform)'!='Debug|x64' And '$(SolutionDir)'!=''" />
+        <PackageReference Include="C-Sharp-V.AdptCore-Debug" Version="1.1.0" Condition="'$(Configuration)|$(Platform)'=='Debug|x64' And '$(SolutionDir)'!=''" />
+        <PackageReference Include="C-Sharp-V.AdptCore" Version="1.1.0" Condition="'$(Configuration)|$(Platform)'!='Debug|x64' And '$(SolutionDir)'!=''" />
     </ItemGroup>
 
     <!-- The condition on SolutionDir.EndsWidth protects from stryker tests that are run in the project folder, not the solution folder. -->

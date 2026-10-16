@@ -18,7 +18,7 @@ The application comes as a set of files with no installer. It can handle only on
 
 All classes representing objects manipulated by the ADPT are imported from the data model package, specified in [this document][data-model-spec].
 
-The library API can be found in [the ADPT core library specification][adpt-core-spec].
+The application uses version 1.1 of the library, whose API can be found in [the ADPT core library specification][adpt-core-spec].
 
 The `Converter` instance (from the library) used to perform the conversion is an `IDisposable` object and must be disposed before the application exits.
 
