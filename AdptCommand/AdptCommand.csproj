@@ -33,8 +33,6 @@
 
         <PublishRepositoryUrl>true</PublishRepositoryUrl>
         <EmbedUntrackedSources>true</EmbedUntrackedSources>
-        <IncludeSymbols>true</IncludeSymbols>
-        <SymbolPackageFormat>snupkg</SymbolPackageFormat>
         <PackageLicenseExpression>MIT</PackageLicenseExpression>
         <PackageIcon>package-icon.png</PackageIcon>
         <PackageReadmeFile>README-short.md</PackageReadmeFile>
@@ -72,14 +70,15 @@
         </PackageReference>
     </ItemGroup>
 
+    <!-- The condition on SolutionDir not empty prevents the packaing tool to include packages below as dependencies. -->
     <ItemGroup>
-        <PackageReference Include="Microsoft.Extensions.Logging.Abstractions" Version="10.0.13" />
-        <PackageReference Include="McMaster.Extensions.CommandLineUtils" Version="5.1.0" />
+        <PackageReference Include="Microsoft.Extensions.Logging.Abstractions" Version="10.0.13" Condition="'$(SolutionDir)'!=''" />
+        <PackageReference Include="McMaster.Extensions.CommandLineUtils" Version="5.1.0" Condition="'$(SolutionDir)'!=''" />
     </ItemGroup>
 
     <ItemGroup>
-        <PackageReference Include="C-Sharp-V.AdptCore-Debug" Version="1.0.0" Condition="'$(Configuration)|$(Platform)'=='Debug|x64'" />
-        <PackageReference Include="C-Sharp-V.AdptCore" Version="1.0.0" Condition="'$(Configuration)|$(Platform)'!='Debug|x64'" />
+        <PackageReference Include="C-Sharp-V.AdptCore-Debug" Version="1.0.0" Condition="'$(Configuration)|$(Platform)'=='Debug|x64' And '$(SolutionDir)'!=''" />
+        <PackageReference Include="C-Sharp-V.AdptCore" Version="1.0.0" Condition="'$(Configuration)|$(Platform)'!='Debug|x64' And '$(SolutionDir)'!=''" />
     </ItemGroup>
 
     <!-- The condition on SolutionDir.EndsWidth protects from stryker tests that are run in the project folder, not the solution folder. -->
@@ -93,10 +92,10 @@
             <None Include="$(TargetDir)$(AssemblyName).exe" />
             <None Include="$(TargetDir)$(AssemblyName).runtimeconfig*.json" />
             <None Include="$(TargetDir)$(AssemblyName).pdb" />
+            <None Include="$(TargetDir)CSharpV.*.dll" />
+            <None Include="$(TargetDir)CSharpV.*.pdb" />
             <None Include="$(TargetDir)McMaster*" />
             <None Include="$(TargetDir)Microsoft*" />
-            <None Include="$(TargetDir)System.Reflection*" />
-            <None Include="$(TargetDir)VisualStudioSolutionExplorer*" />
         </ItemGroup>
         <Copy SourceFiles="@(None)" DestinationFolder="$(SolutionDir)nuget-debug\tools\$(TargetFramework)\" Condition="'$(Configuration)|$(Platform)'=='Debug|x64'" />
         <Copy SourceFiles="package-icon.png" DestinationFolder="$(SolutionDir)nuget-debug\" Condition="'$(Configuration)|$(Platform)'=='Debug|x64'" />
@@ -106,10 +105,9 @@
             <None Include="$(TargetPath)" />
             <None Include="$(TargetDir)$(AssemblyName).exe" />
             <None Include="$(TargetDir)$(AssemblyName).runtimeconfig*.json" />
+            <None Include="$(TargetDir)CSharpV.*.dll" />
             <None Include="$(TargetDir)McMaster*" />
             <None Include="$(TargetDir)Microsoft*" />
-            <None Include="$(TargetDir)System.Reflection*" />
-            <None Include="$(TargetDir)VisualStudioSolutionExplorer*" />
         </ItemGroup>
         <Copy SourceFiles="@(None)" DestinationFolder="$(SolutionDir)nuget\tools\$(TargetFramework)\" Condition="'$(Configuration)|$(Platform)'=='Release|x64'" />
         <Copy SourceFiles="package-icon.png" DestinationFolder="$(SolutionDir)nuget\" Condition="'$(Configuration)|$(Platform)'=='Release|x64'" />
