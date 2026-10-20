@@ -20,15 +20,21 @@ internal sealed class ConversionTests
         "Sample.Text.TextBuffer.SetClass(System.String).",
         "Sample.Text.TextBuffer.op_Addition(Sample.Text.TextBuffer,Sample.Text.TextBuffer).",
         "Sample.Text.TextBuffer.Enumerator.Reset(System.Int32).",
+        "Sample.Text.TextBuffer.Insert(System.Int32,System.String).",
+        "Sample.Text.TextBuffer.op_Implicit(Sample.Text.TextBuffer)~System.String.",
+        "Sample.Text.TextBuffer.System#IDisposable#Dispose.",
+        "Sample.Text.TextBuffer.System#IComparable{Sample#Text#TextBuffer}#CompareTo(Sample.Text.TextBuffer).",
         "Sample.Text.Cache`1.GetOrAdd``1(`0,System.Func{`0,``0}).",
+        "Sample.Text.Cache`1.Entry`1.Set(`0,`1).",
+        "Sample.Text.Cache`1.Remove(Sample.Text.Cache{`0}.Entry{System.String}).",
         "Sample.Text.IReader.Read(System.Int32).",
         "Sample.Text.FileReader.Read(System.Int32).",
     ];
 
     private static readonly string[] Patterns =
     [
-        """Pattern '<paramref name="|P1|"/> is null.' found 5 time(s).""",
-        """Pattern '<paramref name="|P2|"/> is null.' found 2 time(s).""",
+        """Pattern '<paramref name="|P1|"/> is null.' found 9 time(s).""",
+        """Pattern '<paramref name="|P2|"/> is null.' found 3 time(s).""",
         """Pattern '<paramref name="|P1|"/> is negative or zero.' found 2 time(s).""",
         """Pattern 'The sum of <paramref name="|P2|"/> and <paramref name="|P3|"/> is larger than the <paramref name="|P1|"/> length.' found 1 time(s).""",
         """Pattern '<paramref name="|P2|"/> or <paramref name="|P3|"/> is negative.' found 1 time(s).""",
@@ -37,11 +43,11 @@ internal sealed class ConversionTests
 
     private static readonly string[] Stats =
     [
-        "Number of methods: 10.",
-        "Number of patterns converted: 11.",
+        "Number of methods: 17.",
+        "Number of patterns converted: 16.",
         "Number of patterns not converted: 1.",
-        "Number of methods for which at least one pattern was converted: 7.",
-        "Number of methods for which all patterns were converted: 7.",
+        "Number of methods for which at least one pattern was converted: 12.",
+        "Number of methods for which all patterns were converted: 12.",
     ];
 
     [Test]

@@ -16,7 +16,8 @@
                                 {
                                     "Condition": "text is not null",
                                     "Exception": { "Namespace": "System", "TypeName": "ArgumentNullException" },
-                                    "Description": "<paramref name=\"text\" /> is <see langword=\"null\" />."
+                                    "Description": "<paramref name=\"text\" /> is <see langword=\"null\" />.",
+                                    "Source": "Inferred"
                                 }
                             ],
                             "Postconditions": [],
@@ -30,12 +31,14 @@
                                 {
                                     "Condition": "s is not null",
                                     "Exception": { "Namespace": "System", "TypeName": "ArgumentNullException" },
-                                    "Description": "<paramref name=\"s\" /> is <see langword=\"null\" />."
+                                    "Description": "<paramref name=\"s\" /> is <see langword=\"null\" />.",
+                                    "Source": "Inferred"
                                 },
                                 {
                                     "Condition": "count > 0",
                                     "Exception": { "Namespace": "System", "TypeName": "ArgumentOutOfRangeException" },
-                                    "Description": "<paramref name=\"count\" /> is negative or zero."
+                                    "Description": "<paramref name=\"count\" /> is negative or zero.",
+                                    "Source": "Inferred"
                                 }
                             ],
                             "Postconditions": [],
@@ -49,7 +52,8 @@
                                 {
                                     "Condition": "value is not null",
                                     "Exception": { "Namespace": "System", "TypeName": "ArgumentNullException" },
-                                    "Description": "<paramref name=\"value\" /> is <see langword=\"null\" />."
+                                    "Description": "<paramref name=\"value\" /> is <see langword=\"null\" />.",
+                                    "Source": "Inferred"
                                 }
                             ],
                             "Postconditions": [],
@@ -63,12 +67,14 @@
                                 {
                                     "Condition": "buffer is not null",
                                     "Exception": { "Namespace": "System", "TypeName": "ArgumentNullException" },
-                                    "Description": "<paramref name=\"buffer\" /> is <see langword=\"null\" />."
+                                    "Description": "<paramref name=\"buffer\" /> is <see langword=\"null\" />.",
+                                    "Source": "Inferred"
                                 },
                                 {
                                     "Condition": "offset >= 0 && offset <= buffer.Length",
                                     "Exception": { "Namespace": "System", "TypeName": "ArgumentOutOfRangeException" },
-                                    "Description": "<paramref name=\"offset\" /> is negative, or is greater than the length of <paramref name=\"buffer\" />."
+                                    "Description": "<paramref name=\"offset\" /> is negative, or is greater than the length of <paramref name=\"buffer\" />.",
+                                    "Source": "Inferred"
                                 }
                             ],
                             "Postconditions": [],
@@ -90,12 +96,14 @@
                                 {
                                     "Condition": "list is not null",
                                     "Exception": { "Namespace": "System", "TypeName": "ArgumentNullException" },
-                                    "Description": "<paramref name=\"list\" /> is <see langword=\"null\" />."
+                                    "Description": "<paramref name=\"list\" /> is <see langword=\"null\" />.",
+                                    "Source": "Inferred"
                                 },
                                 {
                                     "Condition": "item is not null",
                                     "Exception": { "Namespace": "System", "TypeName": "ArgumentNullException" },
-                                    "Description": "<paramref name=\"item\" /> is <see langword=\"null\" />."
+                                    "Description": "<paramref name=\"item\" /> is <see langword=\"null\" />.",
+                                    "Source": "Inferred"
                                 }
                             ],
                             "Postconditions": [],
@@ -109,7 +117,8 @@
                                 {
                                     "Condition": "text is not null",
                                     "Exception": { "Namespace": "System", "TypeName": "ArgumentNullException" },
-                                    "Description": "<paramref name=\"text\" /> is <see langword=\"null\" />."
+                                    "Description": "<paramref name=\"text\" /> is <see langword=\"null\" />.",
+                                    "Source": "Inferred"
                                 }
                             ],
                             "Postconditions": [],
