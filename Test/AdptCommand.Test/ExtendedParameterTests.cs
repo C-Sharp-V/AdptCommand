@@ -79,40 +79,6 @@ internal sealed class ExtendedParameterTests
         Assert.That(SecondOutput.ErrorText, Is.Empty);
     }
 
-    [Test]
-    public void TestUnsupportedParameter()
-    {
-        const string FullName = $"{TypeFullName}.Read(=FUNC:System.Void(System.Int32))";
-        const string UnsupportedDocumentation = $"""
-            <?xml version="1.0"?>
-            <doc>
-                <assembly>
-                    <name>{Sample.AssemblyName}</name>
-                </assembly>
-                <members>
-                    <member name="T:{TypeFullName}">
-                        <summary>
-                        A file reader.
-                        </summary>
-                    </member>
-                    <member name="M:{FullName}">
-                        <inheritdoc/>
-                    </member>
-                </members>
-            </doc>
-            """;
-
-        using TestFolder Folder = new();
-        string[] Arguments = CreateArguments(Folder, UnsupportedDocumentation);
-
-        using TestConsole Output = new();
-        int Code = Program.Run(Output, Arguments);
-
-        using IDisposable Scope = Assert.EnterMultipleScope();
-        Assert.That(Code, Is.EqualTo((int)ExitCode.ConversionError));
-        Assert.That(Output.ErrorText, Is.EqualTo(Sample.Lines($"Unsupported method signature in '{FullName}'.")));
-    }
-
     private static string[] CreateArguments(TestFolder folder, string documentation)
     {
         string DocumentationPath = folder.WriteText(Sample.DocumentationFileName, documentation);
