@@ -191,9 +191,5 @@ Opening streams, converting, closing streams and writing back the modified code 
 
 In multi-file mode the loop to process files could launch several threads to perform multiple conversions in parallel. The application would wait for all threads to finish before it displays the patterns and stats.
 
-### Dotnet tool
-
-Instead of being a standalone EXE file, the application could be packaged as a dotnet tool, to be started with `adpt <options>` when installed as a global tool, or `dotnet adpt <options>` when installed as a local tool.
-
 [data-model-spec]: https://github.com/C-Sharp-V/DataModel/blob/master/Doc/DataModel-Specification.md
 [adpt-core-spec]: https://github.com/C-Sharp-V/AdptCore/blob/master/Doc/ADPT-CoreLibrary-Specifications.md
