@@ -1,7 +1,9 @@
-﻿namespace CSharpV.Adpt.Command;
+namespace CSharpV.Adpt.Command;
 
 using System;
 using System.IO;
+using System.Threading;
+using System.Threading.Tasks;
 using CSharpV.Adpt.Core;
 using McMaster.Extensions.CommandLineUtils;
 
@@ -14,14 +16,15 @@ internal partial class Program
     /// Executes the application after the command line has been parsed.
     /// </summary>
     /// <param name="console">The console that receives the output of the application.</param>
+    /// <param name="cancellationToken">The token canceled when the user presses Ctrl+C.</param>
     /// <returns>The exit code: zero if no error occurred; otherwise, the code of the error.</returns>
-    internal int OnExecute(IConsole console)
+    internal async Task<int> OnExecuteAsync(IConsole console, CancellationToken cancellationToken)
     {
         MessagePrinter Printer = new(console, IsVerbose, IsQuietErrors, IsQuietWarnings);
-        return (int)Execute(Printer);
+        return (int)await ExecuteAsync(Printer, cancellationToken).ConfigureAwait(false);
     }
 
-    private ExitCode Execute(MessagePrinter printer)
+    private async Task<ExitCode> ExecuteAsync(MessagePrinter printer, CancellationToken cancellationToken)
     {
         if (!files.Exists(DocumentationPath))
         {
@@ -29,13 +32,22 @@ internal partial class Program
             return ExitCode.NoDocumentationFile;
         }
 
-        return !files.Exists(ContractPath) && !TryCreateContractFile(printer, out ExitCode CreationCode)
-            ? CreationCode
-            : ConvertAndUpdate(printer);
+        if (!files.Exists(ContractPath) && !TryCreateContractFile(printer, out ExitCode CreationCode))
+            return CreationCode;
+
+        try
+        {
+            return await ConvertAndUpdateAsync(printer, cancellationToken).ConfigureAwait(false);
+        }
+        catch (OperationCanceledException args) when (IsCancellation(args, cancellationToken))
+        {
+            printer.PrintError("Operation canceled.");
+            return ExitCode.Canceled;
+        }
     }
 
     // Both files are read in full, then closed, before the conversion.
-    private ExitCode ConvertAndUpdate(MessagePrinter printer)
+    private async Task<ExitCode> ConvertAndUpdateAsync(MessagePrinter printer, CancellationToken cancellationToken)
     {
         if (!TryReadFile(printer, DocumentationPath, out byte[] DocumentationContent) ||
             !TryReadFile(printer, ContractPath, out byte[] ContractContent))
@@ -51,9 +63,9 @@ internal partial class Program
 
         using MemoryStream DocumentationStream = new(DocumentationContent);
         using MemoryStream ContractStream = new(ContractBytes);
-        using Converter Converter = ConverterFactory.Create(DocumentationStream, ContractStream, Options, printer.Print);
+        using Converter Converter = ConverterFactory.Create(DocumentationStream, ContractStream, Options, printer.PrintAsync);
 
-        if (!TryConvert(Converter, printer))
+        if (!await TryConvertAsync(Converter, printer, cancellationToken).ConfigureAwait(false))
             return ExitCode.ConversionError;
 
         if (!TryUpdateContractFile(Converter.CodeContractOutputStream))
@@ -62,26 +74,36 @@ internal partial class Program
             return ExitCode.WriteContractError;
         }
 
-        Converter.PrintPatterns(MaxPatternToDisplay);
+        await Converter.PrintPatternsAsync(MaxPatternToDisplay, cancellationToken).ConfigureAwait(false);
 
         if (!IsNoStats)
-            Converter.PrintStats();
+            await Converter.PrintStatsAsync(cancellationToken).ConfigureAwait(false);
 
         return ExitCode.Success;
     }
 
-    // The specification requires every exception thrown during the conversion to be caught and reported.
+    // The specification requires every exception thrown during the conversion to be caught and reported, except a cancellation.
     // An OutOfMemoryException is not a conversion failure: it propagates.
-    private static bool TryConvert(Converter converter, MessagePrinter printer)
+    private static async Task<bool> TryConvertAsync(Converter converter, MessagePrinter printer, CancellationToken cancellationToken)
     {
         try
         {
-            return converter.Convert();
+            return await converter.ConvertAsync(cancellationToken).ConfigureAwait(false);
         }
         catch (Exception args) when (args is not OutOfMemoryException)
         {
-            printer.PrintException(args);
-            return false;
+            if (IsCancellation(args, cancellationToken))
+            {
+                throw;
+            }
+            else
+            {
+                printer.PrintException(args);
+                return false;
+            }
         }
     }
+
+    private static bool IsCancellation(Exception exception, CancellationToken cancellationToken)
+        => exception is OperationCanceledException && cancellationToken.IsCancellationRequested;
 }

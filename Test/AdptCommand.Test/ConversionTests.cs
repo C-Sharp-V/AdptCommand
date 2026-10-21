@@ -2,6 +2,7 @@ namespace CSharpV.Adpt.Command.Test;
 
 using System;
 using System.Linq;
+using System.Threading.Tasks;
 using CSharpV.Models;
 using NUnit.Framework;
 
@@ -51,13 +52,13 @@ internal sealed class ConversionTests
     ];
 
     [Test]
-    public void TestDefaultOutput()
+    public async Task TestDefaultOutput()
     {
         using TestFolder Folder = new();
         string[] Arguments = CreateRealistic(Folder);
 
         using TestConsole Output = new();
-        int Code = Program.Run(Output, Arguments);
+        int Code = await Program.RunAsync(Output, Arguments).ConfigureAwait(false);
 
         using IDisposable Scope = Assert.EnterMultipleScope();
         Assert.That(Code, Is.EqualTo((int)ExitCode.Success));
@@ -71,13 +72,13 @@ internal sealed class ConversionTests
     [TestCase("--quiet-errors")]
     [TestCase("-w")]
     [TestCase("--quiet-warnings")]
-    public void TestOutputUnchangedByOption(string option)
+    public async Task TestOutputUnchangedByOption(string option)
     {
         using TestFolder Folder = new();
         string[] Arguments = CreateRealistic(Folder);
 
         using TestConsole Output = new();
-        int Code = Program.Run(Output, [.. Arguments, option]);
+        int Code = await Program.RunAsync(Output, [.. Arguments, option]).ConfigureAwait(false);
 
         using IDisposable Scope = Assert.EnterMultipleScope();
         Assert.That(Code, Is.EqualTo((int)ExitCode.Success));
@@ -87,13 +88,13 @@ internal sealed class ConversionTests
 
     [TestCase("-a")]
     [TestCase("--display-altered-methods")]
-    public void TestDisplayAlteredMethods(string option)
+    public async Task TestDisplayAlteredMethods(string option)
     {
         using TestFolder Folder = new();
         string[] Arguments = CreateRealistic(Folder);
 
         using TestConsole Output = new();
-        int Code = Program.Run(Output, [.. Arguments, option]);
+        int Code = await Program.RunAsync(Output, [.. Arguments, option]).ConfigureAwait(false);
 
         using IDisposable Scope = Assert.EnterMultipleScope();
         Assert.That(Code, Is.EqualTo((int)ExitCode.Success));
@@ -106,13 +107,13 @@ internal sealed class ConversionTests
     [TestCase(6)]
     [TestCase(10)]
     [TestCase(int.MaxValue)]
-    public void TestMaxPatternToDisplay(int maxPatternToDisplay)
+    public async Task TestMaxPatternToDisplay(int maxPatternToDisplay)
     {
         using TestFolder Folder = new();
         string[] Arguments = CreateRealistic(Folder);
 
         using TestConsole Output = new();
-        int Code = Program.Run(Output, [.. Arguments, $"--max-pattern-to-display={maxPatternToDisplay}"]);
+        int Code = await Program.RunAsync(Output, [.. Arguments, $"--max-pattern-to-display={maxPatternToDisplay}"]).ConfigureAwait(false);
 
         using IDisposable Scope = Assert.EnterMultipleScope();
         Assert.That(Code, Is.EqualTo((int)ExitCode.Success));
@@ -120,13 +121,13 @@ internal sealed class ConversionTests
     }
 
     [Test]
-    public void TestMaxPatternToDisplaySeparateValue()
+    public async Task TestMaxPatternToDisplaySeparateValue()
     {
         using TestFolder Folder = new();
         string[] Arguments = CreateRealistic(Folder);
 
         using TestConsole Output = new();
-        int Code = Program.Run(Output, [.. Arguments, "--max-pattern-to-display", "1"]);
+        int Code = await Program.RunAsync(Output, [.. Arguments, "--max-pattern-to-display", "1"]).ConfigureAwait(false);
 
         using IDisposable Scope = Assert.EnterMultipleScope();
         Assert.That(Code, Is.EqualTo((int)ExitCode.Success));
@@ -135,13 +136,13 @@ internal sealed class ConversionTests
 
     [TestCase("-n")]
     [TestCase("--no-stats")]
-    public void TestNoStats(string option)
+    public async Task TestNoStats(string option)
     {
         using TestFolder Folder = new();
         string[] Arguments = CreateRealistic(Folder);
 
         using TestConsole Output = new();
-        int Code = Program.Run(Output, [.. Arguments, option]);
+        int Code = await Program.RunAsync(Output, [.. Arguments, option]).ConfigureAwait(false);
 
         using IDisposable Scope = Assert.EnterMultipleScope();
         Assert.That(Code, Is.EqualTo((int)ExitCode.Success));
@@ -149,13 +150,13 @@ internal sealed class ConversionTests
     }
 
     [Test]
-    public void TestNoOutput()
+    public async Task TestNoOutput()
     {
         using TestFolder Folder = new();
         string[] Arguments = CreateRealistic(Folder);
 
         using TestConsole Output = new();
-        int Code = Program.Run(Output, [.. Arguments, "--max-pattern-to-display=0", "-n", "-q"]);
+        int Code = await Program.RunAsync(Output, [.. Arguments, "--max-pattern-to-display=0", "-n", "-q"]).ConfigureAwait(false);
 
         using IDisposable Scope = Assert.EnterMultipleScope();
         Assert.That(Code, Is.EqualTo((int)ExitCode.Success));
@@ -164,7 +165,7 @@ internal sealed class ConversionTests
     }
 
     [Test]
-    public void TestUpdatedContract()
+    public async Task TestUpdatedContract()
     {
         using TestFolder Folder = new();
         string[] Arguments = CreateRealistic(Folder);
@@ -172,7 +173,7 @@ internal sealed class ConversionTests
         string ExpectedHash = Sample.ComputeHash(Folder.ReadBytes(DocumentationFileName));
 
         using TestConsole Output = new();
-        int Code = Program.Run(Output, Arguments);
+        int Code = await Program.RunAsync(Output, Arguments).ConfigureAwait(false);
         AssemblyContract Contract = Sample.ReadContract(Folder.ReadText(ContractFileName));
 
         using IDisposable Scope = Assert.EnterMultipleScope();
@@ -185,14 +186,14 @@ internal sealed class ConversionTests
     }
 
     [Test]
-    public void TestVersionFromAssembly()
+    public async Task TestVersionFromAssembly()
     {
         using TestFolder Folder = new();
         string[] Arguments = CreateRealistic(Folder);
         Sample.CopyApplicationAssembly(Folder, AssemblyFileName);
 
         using TestConsole Output = new();
-        int Code = Program.Run(Output, Arguments);
+        int Code = await Program.RunAsync(Output, Arguments).ConfigureAwait(false);
         AssemblyContract Contract = Sample.ReadContract(Folder.ReadText(ContractFileName));
 
         using IDisposable Scope = Assert.EnterMultipleScope();
@@ -201,13 +202,13 @@ internal sealed class ConversionTests
     }
 
     [Test]
-    public void TestWrittenLayout()
+    public async Task TestWrittenLayout()
     {
         using TestFolder Folder = new();
         string[] Arguments = CreateRealistic(Folder);
 
         using TestConsole Output = new();
-        int Code = Program.Run(Output, Arguments);
+        int Code = await Program.RunAsync(Output, Arguments).ConfigureAwait(false);
         byte[] Content = Folder.ReadBytes(ContractFileName);
         string Text = Sample.Utf8NoBom.GetString(Content);
         string ContractText = Sample.SerializeContract(Sample.ReadContract(Text));
@@ -225,17 +226,17 @@ internal sealed class ConversionTests
     }
 
     [Test]
-    public void TestSecondRun()
+    public async Task TestSecondRun()
     {
         using TestFolder Folder = new();
         string[] Arguments = CreateRealistic(Folder);
 
         using TestConsole FirstOutput = new();
-        int FirstCode = Program.Run(FirstOutput, Arguments);
+        int FirstCode = await Program.RunAsync(FirstOutput, Arguments).ConfigureAwait(false);
         string FirstContent = Folder.ReadText(ContractFileName);
 
         using TestConsole SecondOutput = new();
-        int SecondCode = Program.Run(SecondOutput, Arguments);
+        int SecondCode = await Program.RunAsync(SecondOutput, Arguments).ConfigureAwait(false);
         string SecondContent = Folder.ReadText(ContractFileName);
 
         using IDisposable Scope = Assert.EnterMultipleScope();

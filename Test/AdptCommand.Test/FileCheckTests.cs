@@ -2,20 +2,21 @@ namespace CSharpV.Adpt.Command.Test;
 
 using System;
 using System.IO;
+using System.Threading.Tasks;
 using NUnit.Framework;
 
 [TestFixture]
 internal sealed class FileCheckTests
 {
     [Test]
-    public void TestNoDocumentationFile()
+    public async Task TestNoDocumentationFile()
     {
         using TestFolder Folder = new();
         string DocumentationPath = Folder.GetPath(Sample.DocumentationFileName);
         string ContractPath = Folder.GetPath(Sample.ContractFileName);
 
         using TestConsole Output = new();
-        int Code = Program.Run(Output, [DocumentationPath, ContractPath]);
+        int Code = await Program.RunAsync(Output, [DocumentationPath, ContractPath]).ConfigureAwait(false);
 
         using IDisposable Scope = Assert.EnterMultipleScope();
         Assert.That(Code, Is.EqualTo((int)ExitCode.NoDocumentationFile));
@@ -26,14 +27,14 @@ internal sealed class FileCheckTests
 
     [TestCase("-q")]
     [TestCase("--quiet-errors")]
-    public void TestNoDocumentationFileQuiet(string option)
+    public async Task TestNoDocumentationFileQuiet(string option)
     {
         using TestFolder Folder = new();
         string DocumentationPath = Folder.GetPath(Sample.DocumentationFileName);
         string ContractPath = Folder.GetPath(Sample.ContractFileName);
 
         using TestConsole Output = new();
-        int Code = Program.Run(Output, [DocumentationPath, ContractPath, option]);
+        int Code = await Program.RunAsync(Output, [DocumentationPath, ContractPath, option]).ConfigureAwait(false);
 
         using IDisposable Scope = Assert.EnterMultipleScope();
         Assert.That(Code, Is.EqualTo((int)ExitCode.NoDocumentationFile));
@@ -42,7 +43,7 @@ internal sealed class FileCheckTests
     }
 
     [Test]
-    public void TestDocumentationPathIsDirectory()
+    public async Task TestDocumentationPathIsDirectory()
     {
         using TestFolder Folder = new();
         string DocumentationPath = Folder.GetPath(Sample.DocumentationFileName);
@@ -50,7 +51,7 @@ internal sealed class FileCheckTests
         _ = Directory.CreateDirectory(DocumentationPath);
 
         using TestConsole Output = new();
-        int Code = Program.Run(Output, [DocumentationPath, ContractPath]);
+        int Code = await Program.RunAsync(Output, [DocumentationPath, ContractPath]).ConfigureAwait(false);
 
         using IDisposable Scope = Assert.EnterMultipleScope();
         Assert.That(Code, Is.EqualTo((int)ExitCode.NoDocumentationFile));
@@ -58,14 +59,14 @@ internal sealed class FileCheckTests
     }
 
     [Test]
-    public void TestCannotCreateContractFile()
+    public async Task TestCannotCreateContractFile()
     {
         using TestFolder Folder = new();
         string DocumentationPath = Folder.WriteText(Sample.DocumentationFileName, Sample.ValidDocumentation);
         string ContractPath = Path.Combine(Folder.GetPath("Missing"), Sample.ContractFileName);
 
         using TestConsole Output = new();
-        int Code = Program.Run(Output, [DocumentationPath, ContractPath]);
+        int Code = await Program.RunAsync(Output, [DocumentationPath, ContractPath]).ConfigureAwait(false);
 
         using IDisposable Scope = Assert.EnterMultipleScope();
         Assert.That(Code, Is.EqualTo((int)ExitCode.CannotCreateContractFile));
@@ -74,7 +75,7 @@ internal sealed class FileCheckTests
     }
 
     [Test]
-    public void TestContractPathIsDirectory()
+    public async Task TestContractPathIsDirectory()
     {
         using TestFolder Folder = new();
         string DocumentationPath = Folder.WriteText(Sample.DocumentationFileName, Sample.ValidDocumentation);
@@ -82,7 +83,7 @@ internal sealed class FileCheckTests
         _ = Directory.CreateDirectory(ContractPath);
 
         using TestConsole Output = new();
-        int Code = Program.Run(Output, [DocumentationPath, ContractPath]);
+        int Code = await Program.RunAsync(Output, [DocumentationPath, ContractPath]).ConfigureAwait(false);
 
         using IDisposable Scope = Assert.EnterMultipleScope();
         Assert.That(Code, Is.EqualTo((int)ExitCode.CannotCreateContractFile));
@@ -90,14 +91,14 @@ internal sealed class FileCheckTests
     }
 
     [Test]
-    public void TestCannotCreateContractFileQuiet()
+    public async Task TestCannotCreateContractFileQuiet()
     {
         using TestFolder Folder = new();
         string DocumentationPath = Folder.WriteText(Sample.DocumentationFileName, Sample.ValidDocumentation);
         string ContractPath = Path.Combine(Folder.GetPath("Missing"), Sample.ContractFileName);
 
         using TestConsole Output = new();
-        int Code = Program.Run(Output, [DocumentationPath, ContractPath, "-q"]);
+        int Code = await Program.RunAsync(Output, [DocumentationPath, ContractPath, "-q"]).ConfigureAwait(false);
 
         using IDisposable Scope = Assert.EnterMultipleScope();
         Assert.That(Code, Is.EqualTo((int)ExitCode.CannotCreateContractFile));

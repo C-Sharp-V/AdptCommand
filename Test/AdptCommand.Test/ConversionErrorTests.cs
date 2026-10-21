@@ -1,6 +1,7 @@
 namespace CSharpV.Adpt.Command.Test;
 
 using System;
+using System.Threading.Tasks;
 using NUnit.Framework;
 
 [TestFixture]
@@ -11,14 +12,14 @@ internal sealed class ConversionErrorTests
     private const string InvalidNamespacesContract = $$"""{"Hash":"","Name":"{{Sample.AssemblyName}}","Version":"","Namespaces":5}""";
 
     [Test]
-    public void TestConversionFailed()
+    public async Task TestConversionFailed()
     {
         using TestFolder Folder = new();
         string DocumentationPath = Folder.WriteText(Sample.DocumentationFileName, Sample.NoAssemblyNameDocumentation);
         string ContractPath = Folder.WriteText(Sample.ContractFileName, Sample.ValidEnvelope);
 
         using TestConsole Output = new();
-        int Code = Program.Run(Output, [DocumentationPath, ContractPath]);
+        int Code = await Program.RunAsync(Output, [DocumentationPath, ContractPath]).ConfigureAwait(false);
 
         using IDisposable Scope = Assert.EnterMultipleScope();
         Assert.That(Code, Is.EqualTo((int)ExitCode.ConversionError));
@@ -29,14 +30,14 @@ internal sealed class ConversionErrorTests
     }
 
     [Test]
-    public void TestConversionFailedQuiet()
+    public async Task TestConversionFailedQuiet()
     {
         using TestFolder Folder = new();
         string DocumentationPath = Folder.WriteText(Sample.DocumentationFileName, Sample.NoAssemblyNameDocumentation);
         string ContractPath = Folder.WriteText(Sample.ContractFileName, Sample.ValidEnvelope);
 
         using TestConsole Output = new();
-        int Code = Program.Run(Output, [DocumentationPath, ContractPath, "-q"]);
+        int Code = await Program.RunAsync(Output, [DocumentationPath, ContractPath, "-q"]).ConfigureAwait(false);
 
         using IDisposable Scope = Assert.EnterMultipleScope();
         Assert.That(Code, Is.EqualTo((int)ExitCode.ConversionError));
@@ -45,7 +46,7 @@ internal sealed class ConversionErrorTests
     }
 
     [Test]
-    public void TestContractNotDeserialized()
+    public async Task TestContractNotDeserialized()
     {
         string Envelope = Sample.Wrap(InvalidNamespacesContract);
 
@@ -54,7 +55,7 @@ internal sealed class ConversionErrorTests
         string ContractPath = Folder.WriteText(Sample.ContractFileName, Envelope);
 
         using TestConsole Output = new();
-        int Code = Program.Run(Output, [DocumentationPath, ContractPath]);
+        int Code = await Program.RunAsync(Output, [DocumentationPath, ContractPath]).ConfigureAwait(false);
 
         using IDisposable Scope = Assert.EnterMultipleScope();
         Assert.That(Code, Is.EqualTo((int)ExitCode.ConversionError));
@@ -65,14 +66,14 @@ internal sealed class ConversionErrorTests
     }
 
     [Test]
-    public void TestExceptionReported()
+    public async Task TestExceptionReported()
     {
         using TestFolder Folder = new();
         string DocumentationPath = Folder.WriteText(Sample.DocumentationFileName, Sample.NotXmlDocumentation);
         string ContractPath = Folder.WriteText(Sample.ContractFileName, Sample.ValidEnvelope);
 
         using TestConsole Output = new();
-        int Code = Program.Run(Output, [DocumentationPath, ContractPath]);
+        int Code = await Program.RunAsync(Output, [DocumentationPath, ContractPath]).ConfigureAwait(false);
 
         using IDisposable Scope = Assert.EnterMultipleScope();
         Assert.That(Code, Is.EqualTo((int)ExitCode.ConversionError));
@@ -85,14 +86,14 @@ internal sealed class ConversionErrorTests
 
     [TestCase("-v")]
     [TestCase("--verbose")]
-    public void TestExceptionVerbose(string option)
+    public async Task TestExceptionVerbose(string option)
     {
         using TestFolder Folder = new();
         string DocumentationPath = Folder.WriteText(Sample.DocumentationFileName, Sample.NotXmlDocumentation);
         string ContractPath = Folder.WriteText(Sample.ContractFileName, Sample.ValidEnvelope);
 
         using TestConsole Output = new();
-        int Code = Program.Run(Output, [DocumentationPath, ContractPath, option]);
+        int Code = await Program.RunAsync(Output, [DocumentationPath, ContractPath, option]).ConfigureAwait(false);
 
         using IDisposable Scope = Assert.EnterMultipleScope();
         Assert.That(Code, Is.EqualTo((int)ExitCode.ConversionError));
@@ -102,14 +103,14 @@ internal sealed class ConversionErrorTests
     }
 
     [Test]
-    public void TestExceptionQuiet()
+    public async Task TestExceptionQuiet()
     {
         using TestFolder Folder = new();
         string DocumentationPath = Folder.WriteText(Sample.DocumentationFileName, Sample.NotXmlDocumentation);
         string ContractPath = Folder.WriteText(Sample.ContractFileName, Sample.ValidEnvelope);
 
         using TestConsole Output = new();
-        int Code = Program.Run(Output, [DocumentationPath, ContractPath, "-q"]);
+        int Code = await Program.RunAsync(Output, [DocumentationPath, ContractPath, "-q"]).ConfigureAwait(false);
 
         using IDisposable Scope = Assert.EnterMultipleScope();
         Assert.That(Code, Is.EqualTo((int)ExitCode.ConversionError));
@@ -118,14 +119,14 @@ internal sealed class ConversionErrorTests
     }
 
     [Test]
-    public void TestExceptionVerboseQuiet()
+    public async Task TestExceptionVerboseQuiet()
     {
         using TestFolder Folder = new();
         string DocumentationPath = Folder.WriteText(Sample.DocumentationFileName, Sample.NotXmlDocumentation);
         string ContractPath = Folder.WriteText(Sample.ContractFileName, Sample.ValidEnvelope);
 
         using TestConsole Output = new();
-        int Code = Program.Run(Output, [DocumentationPath, ContractPath, "-v", "-q"]);
+        int Code = await Program.RunAsync(Output, [DocumentationPath, ContractPath, "-v", "-q"]).ConfigureAwait(false);
 
         using IDisposable Scope = Assert.EnterMultipleScope();
         Assert.That(Code, Is.EqualTo((int)ExitCode.ConversionError));

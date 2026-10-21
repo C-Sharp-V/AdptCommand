@@ -14,11 +14,11 @@ The command line application uses the `McMaster.Extensions.CommandLineUtils` pac
 
 It also imports the ADPT library as a package, and once the arguments have been decoded, calls the library to perform the requested operations.
 
-The application comes as a set of files with no installer. It can handle only one documentation file at a time, and is single-threaded.
+The application comes as a set of files with no installer. It can handle only one documentation file at a time, and performs each operation sequentially: it never makes concurrent calls to the library.
 
 All classes representing objects manipulated by the ADPT are imported from the data model package, specified in [this document][data-model-spec].
 
-The application uses version 2.3 of the library, whose API can be found in [the ADPT core library specification][adpt-core-spec].
+The application uses version 3.0 of the library, whose API can be found in [the ADPT core library specification][adpt-core-spec].
 
 The `Converter` instance (from the library) used to perform the conversion is an `IDisposable` object and must be disposed before the application exits.
 
@@ -36,6 +36,7 @@ The exit code is non-zero if an error occurred, as specified in the table below.
 | `ConversionError` | -5 | An error occurred in the library during the conversion process. This includes errors reading the input streams. |
 | `WriteContractError` | -6 | An error occurred writing the code contract after a successful conversion. |
 | `InvalidContractFormat` | -7 | The code contract file does not follow the [code contract file format](#code-contract-file-format), or its format version is not supported. |
+| `Canceled` | -8 | The user pressed Ctrl+C, see the [Cancellation](#cancellation) section. |
 
 If no error occurred, the exit code is zero.
 
@@ -91,11 +92,11 @@ The application works as follows:
     - `Version`: the assembly version, obtained either when the code contract file was created or when streams were opened.
     - `DisplayAlteredMethods`: `true` if `--display-altered-methods` is specified, `false` otherwise.
     - `JsonOptions`: `null`, to use the default options.
-+ The application calls the `Convert` method. The conversion fails if the method returns `false` or throws an exception. Exceptions are caught and reported as follows:
++ The application calls the `ConvertAsync` method, passing the cancellation token (see the [Cancellation](#cancellation) section), and awaits the returned task. If the method throws `OperationCanceledException`, or an exception derived from it, and cancellation was requested, the conversion is canceled as specified in the [Cancellation](#cancellation) section. Otherwise, the conversion fails if the method returns `false` or throws an exception. Exceptions are caught and reported as follows:
   * If `--verbose` is specified, both the exception message and the stack trace are printed on `stdout`.
   * Otherwise if `--quiet-errors` is *not* specified, they are printed on `stderr`.
   * Otherwise nothing is printed.
-  * Once caught and handled, the exception is treated as if `Convert` returned `false`.
+  * Once caught and handled, the exception is treated as if `ConvertAsync` returned `false`.
   * Note: since `--quiet-errors` only applies to `stderr`, if both `--verbose` and `--quiet-errors` are specified the exception message and stack trace are still printed on `stdout`.
 + The application closes the documentation file stream and disposes of the code contract memory stream.
 + If the conversion failed:
@@ -110,8 +111,8 @@ The application works as follows:
   * The error `Unable to write file '{0}'.`, where `{0}` is the code contract file path, is reported.
   * The `Converter` instance is disposed.
   * The application exits with code `WriteContractError`.
-+ Otherwise, the application calls the `PrintPatterns` method using the value in `--max-pattern-to-display` (or the default, if not provided).
-+ Unless `--no-stats` was specified on the command line, the application calls the `PrintStats` method.
++ Otherwise, the application calls the `PrintPatternsAsync` method using the value in `--max-pattern-to-display` (or the default, if not provided) and the cancellation token, and awaits the returned task.
++ Unless `--no-stats` was specified on the command line, the application calls the `PrintStatsAsync` method with the cancellation token, and awaits the returned task.
 + The `Converter` instance is disposed.
 + The application exits with exit code `0`.
 
@@ -128,6 +129,22 @@ When the application tries to obtain the version number of the assembly associat
 + It uses the `AssemblyName.GetAssemblyName` method on that file, and gets the `Version` member of the result.
 + The version is converted to a string, using `Version.ToString()`.
 + If any error occurs, or the version is `null`, the returned version is the empty string.
+
+### Cancellation
+
+The user can cancel the operation by pressing Ctrl+C:
++ The first Ctrl+C does not terminate the process. It requests cancellation of the cancellation token that the application passes to `ConvertAsync`, `PrintPatternsAsync` and `PrintStatsAsync`, and the application then exits as described below.
++ A second Ctrl+C is not intercepted: it terminates the process immediately, as it would without this feature. Ctrl+Break is not intercepted either.
++ Only the library methods observe the cancellation. The other steps, such as checking files, opening streams and writing the code contract file, are not interrupted and complete as specified in the [Calling The Library](#calling-the-library) section.
+
+When one of the library methods throws `OperationCanceledException`, or an exception derived from it, and cancellation was requested:
++ The error `Operation canceled.` is reported. The exception message and stack trace are not printed.
++ If the method is `ConvertAsync`, the application closes the documentation file stream and disposes of the code contract memory stream, and the code contract file is not modified.
++ If the method is `PrintPatternsAsync` or `PrintStatsAsync`, the code contract file has already been updated, and the remaining steps that print patterns or stats are skipped.
++ The `Converter` instance is disposed.
++ The application exits with code `Canceled`.
+
+An `OperationCanceledException` thrown while cancellation was not requested is handled like any other exception.
 
 ### Code Contract File Format
 

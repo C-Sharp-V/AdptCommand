@@ -3,6 +3,7 @@ namespace CSharpV.Adpt.Command.Test;
 using System;
 using System.Collections.Immutable;
 using System.Linq;
+using System.Threading.Tasks;
 using CSharpV.Models;
 using NUnit.Framework;
 
@@ -42,13 +43,13 @@ internal sealed class ExtensionBlockTests
     ];
 
     [Test]
-    public void TestExtensionBlocksOutput()
+    public async Task TestExtensionBlocksOutput()
     {
         using TestFolder Folder = new();
         string[] Arguments = CreateExtensions(Folder);
 
         using TestConsole Output = new();
-        int Code = Program.Run(Output, [.. Arguments, "-a"]);
+        int Code = await Program.RunAsync(Output, [.. Arguments, "-a"]).ConfigureAwait(false);
 
         using IDisposable Scope = Assert.EnterMultipleScope();
         Assert.That(Code, Is.EqualTo((int)ExitCode.Success));
@@ -57,14 +58,14 @@ internal sealed class ExtensionBlockTests
     }
 
     [Test]
-    public void TestExtensionBlocksContract()
+    public async Task TestExtensionBlocksContract()
     {
         using TestFolder Folder = new();
         string[] Arguments = CreateExtensions(Folder);
         AssemblyContract Expected = Sample.ReadContract(Sample.Wrap(TestDataLoader.LoadText(TestDataLoader.ExtensionsExpected)));
 
         using TestConsole Output = new();
-        int Code = Program.Run(Output, Arguments);
+        int Code = await Program.RunAsync(Output, Arguments).ConfigureAwait(false);
         AssemblyContract Contract = Sample.ReadContract(Folder.ReadText(ContractFileName));
 
         using IDisposable Scope = Assert.EnterMultipleScope();
@@ -78,13 +79,13 @@ internal sealed class ExtensionBlockTests
     [TestCase("CopyTo(System.String,System.Char[],System.Int32)", new string[] { "buffer is not null", "offset >= 0 && offset <= buffer.Length" }, Description = "Second block with the same receiver type")]
     [TestCase("AddMany``2(System.Collections.Generic.List{``0},``1,System.Int32@)", new string[] { "list is not null", "item is not null" }, Description = "Generic block and generic member")]
     [TestCase("ParseText(System.String)", new string[] { "text is not null" }, Description = "Block with an unnamed receiver")]
-    public void TestExtensionMember(string signature, string[] conditions)
+    public async Task TestExtensionMember(string signature, string[] conditions)
     {
         using TestFolder Folder = new();
         string[] Arguments = CreateExtensions(Folder);
 
         using TestConsole Output = new();
-        int Code = Program.Run(Output, Arguments);
+        int Code = await Program.RunAsync(Output, Arguments).ConfigureAwait(false);
         ImmutableArray<MethodContract> MethodList = ReadMethods(Folder);
         MethodContract? Method = MethodList.FirstOrDefault(p => p.Signature == signature);
 
@@ -94,7 +95,7 @@ internal sealed class ExtensionBlockTests
     }
 
     [Test]
-    public void TestExtensionMemberInheritDoc()
+    public async Task TestExtensionMemberInheritDoc()
     {
         const string Namespace = "Sample.Extensions";
         const string TypeName = "TextExtensions";
@@ -104,7 +105,7 @@ internal sealed class ExtensionBlockTests
         string[] Arguments = CreateExtensions(Folder);
 
         using TestConsole Output = new();
-        int Code = Program.Run(Output, Arguments);
+        int Code = await Program.RunAsync(Output, Arguments).ConfigureAwait(false);
         ImmutableArray<MethodContract> MethodList = ReadMethods(Folder);
         MethodContract? Method = MethodList.FirstOrDefault(p => p.Signature == "Padded(System.String)");
 
@@ -114,13 +115,13 @@ internal sealed class ExtensionBlockTests
     }
 
     [Test]
-    public void TestExtensionPropertyIgnored()
+    public async Task TestExtensionPropertyIgnored()
     {
         using TestFolder Folder = new();
         string[] Arguments = CreateExtensions(Folder);
 
         using TestConsole Output = new();
-        int Code = Program.Run(Output, Arguments);
+        int Code = await Program.RunAsync(Output, Arguments).ConfigureAwait(false);
         ImmutableArray<MethodContract> MethodList = ReadMethods(Folder);
 
         using IDisposable Scope = Assert.EnterMultipleScope();
@@ -130,17 +131,17 @@ internal sealed class ExtensionBlockTests
     }
 
     [Test]
-    public void TestExtensionBlocksSecondRun()
+    public async Task TestExtensionBlocksSecondRun()
     {
         using TestFolder Folder = new();
         string[] Arguments = CreateExtensions(Folder);
 
         using TestConsole FirstOutput = new();
-        int FirstCode = Program.Run(FirstOutput, Arguments);
+        int FirstCode = await Program.RunAsync(FirstOutput, Arguments).ConfigureAwait(false);
         string FirstContent = Folder.ReadText(ContractFileName);
 
         using TestConsole SecondOutput = new();
-        int SecondCode = Program.Run(SecondOutput, Arguments);
+        int SecondCode = await Program.RunAsync(SecondOutput, Arguments).ConfigureAwait(false);
         string SecondContent = Folder.ReadText(ContractFileName);
 
         using IDisposable Scope = Assert.EnterMultipleScope();

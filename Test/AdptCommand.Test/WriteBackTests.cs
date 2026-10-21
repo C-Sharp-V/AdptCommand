@@ -2,13 +2,14 @@ namespace CSharpV.Adpt.Command.Test;
 
 using System;
 using System.IO;
+using System.Threading.Tasks;
 using NUnit.Framework;
 
 [TestFixture]
 internal sealed class WriteBackTests
 {
     [Test]
-    public void TestWriteFailed()
+    public async Task TestWriteFailed()
     {
         using TestFolder Folder = new();
         string DocumentationPath = Folder.WriteText(Sample.DocumentationFileName, Sample.ValidDocumentation);
@@ -16,7 +17,7 @@ internal sealed class WriteBackTests
         File.SetAttributes(ContractPath, FileAttributes.ReadOnly);
 
         using TestConsole Output = new();
-        int Code = Program.Run(Output, [DocumentationPath, ContractPath]);
+        int Code = await Program.RunAsync(Output, [DocumentationPath, ContractPath]).ConfigureAwait(false);
 
         using IDisposable Scope = Assert.EnterMultipleScope();
         Assert.That(Code, Is.EqualTo((int)ExitCode.WriteContractError));
@@ -27,7 +28,7 @@ internal sealed class WriteBackTests
     }
 
     [Test]
-    public void TestWriteFailedQuiet()
+    public async Task TestWriteFailedQuiet()
     {
         using TestFolder Folder = new();
         string DocumentationPath = Folder.WriteText(Sample.DocumentationFileName, Sample.ValidDocumentation);
@@ -35,7 +36,7 @@ internal sealed class WriteBackTests
         File.SetAttributes(ContractPath, FileAttributes.ReadOnly);
 
         using TestConsole Output = new();
-        int Code = Program.Run(Output, [DocumentationPath, ContractPath, "-q"]);
+        int Code = await Program.RunAsync(Output, [DocumentationPath, ContractPath, "-q"]).ConfigureAwait(false);
 
         using IDisposable Scope = Assert.EnterMultipleScope();
         Assert.That(Code, Is.EqualTo((int)ExitCode.WriteContractError));
@@ -44,14 +45,14 @@ internal sealed class WriteBackTests
     }
 
     [Test]
-    public void TestNoTemporaryFileLeft()
+    public async Task TestNoTemporaryFileLeft()
     {
         using TestFolder Folder = new();
         string DocumentationPath = Folder.WriteText(Sample.DocumentationFileName, Sample.ValidDocumentation);
         string ContractPath = Folder.WriteText(Sample.ContractFileName, Sample.ValidEnvelope);
 
         using TestConsole Output = new();
-        int Code = Program.Run(Output, [DocumentationPath, ContractPath]);
+        int Code = await Program.RunAsync(Output, [DocumentationPath, ContractPath]).ConfigureAwait(false);
 
         using IDisposable Scope = Assert.EnterMultipleScope();
         Assert.That(Code, Is.EqualTo((int)ExitCode.Success));

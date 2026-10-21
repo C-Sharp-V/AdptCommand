@@ -2,6 +2,7 @@ namespace CSharpV.Adpt.Command.Test;
 
 using System;
 using System.Collections.Immutable;
+using System.Threading.Tasks;
 using CSharpV.Models;
 using NUnit.Framework;
 
@@ -17,13 +18,13 @@ internal sealed class NonMethodInheritDocTests
     [TestCase($"T:{TypeFullName}")]
     [TestCase($"F:{TypeFullName}.Buffer")]
     [TestCase($"E:{TypeFullName}.Changed")]
-    public void TestMethodSkipped(string cref)
+    public async Task TestMethodSkipped(string cref)
     {
         using TestFolder Folder = new();
         string[] Arguments = CreateArguments(Folder, CreateDocumentation(CreateInheritedMember(cref)));
 
         using TestConsole Output = new();
-        int Code = Program.Run(Output, Arguments);
+        int Code = await Program.RunAsync(Output, Arguments).ConfigureAwait(false);
         AssemblyContract Contract = Sample.ReadContract(Folder.ReadText(Sample.ContractFileName));
         ImmutableArray<MethodContract> MethodList = Contract.Namespaces[0].Types[0].Methods;
 
@@ -36,20 +37,20 @@ internal sealed class NonMethodInheritDocTests
     }
 
     [Test]
-    public void TestExistingContractKept()
+    public async Task TestExistingContractKept()
     {
         using TestFolder Folder = new();
         string[] Arguments = CreateArguments(Folder, CreateDocumentation(CreateDocumentedMember()));
 
         using TestConsole FirstOutput = new();
-        int FirstCode = Program.Run(FirstOutput, Arguments);
+        int FirstCode = await Program.RunAsync(FirstOutput, Arguments).ConfigureAwait(false);
         AssemblyContract FirstContract = Sample.ReadContract(Folder.ReadText(Sample.ContractFileName));
         ImmutableArray<MethodContract> FirstMethodList = FirstContract.Namespaces[0].Types[0].Methods;
 
         _ = Folder.WriteText(Sample.DocumentationFileName, CreateDocumentation(CreateInheritedMember($"P:{TypeFullName}.Text")));
 
         using TestConsole SecondOutput = new();
-        int SecondCode = Program.Run(SecondOutput, Arguments);
+        int SecondCode = await Program.RunAsync(SecondOutput, Arguments).ConfigureAwait(false);
         AssemblyContract SecondContract = Sample.ReadContract(Folder.ReadText(Sample.ContractFileName));
         ImmutableArray<MethodContract> SecondMethodList = SecondContract.Namespaces[0].Types[0].Methods;
 
@@ -67,13 +68,13 @@ internal sealed class NonMethodInheritDocTests
     [Test]
     [TestCase("N:Sample.Text")]
     [TestCase("!:Text")]
-    public void TestInvalidCref(string cref)
+    public async Task TestInvalidCref(string cref)
     {
         using TestFolder Folder = new();
         string[] Arguments = CreateArguments(Folder, CreateDocumentation(CreateInheritedMember(cref)));
 
         using TestConsole Output = new();
-        int Code = Program.Run(Output, Arguments);
+        int Code = await Program.RunAsync(Output, Arguments).ConfigureAwait(false);
 
         using IDisposable Scope = Assert.EnterMultipleScope();
         Assert.That(Code, Is.EqualTo((int)ExitCode.ConversionError));

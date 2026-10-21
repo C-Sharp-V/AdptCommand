@@ -2,6 +2,7 @@ namespace CSharpV.Adpt.Command.Test;
 
 using System;
 using System.Collections.Immutable;
+using System.Threading.Tasks;
 using CSharpV.Models;
 using NUnit.Framework;
 
@@ -18,7 +19,7 @@ internal sealed class UnsupportedSignatureTests
     [TestCase("op_Implicit(T[])~Sample.Text.Buffer{`0}")]
     [TestCase("Initialize(delegate* unmanaged{System.Int32*, System.Void})")]
     [TestCase("Initialize()")]
-    public void TestMethodSkipped(string signature)
+    public async Task TestMethodSkipped(string signature)
     {
         string FullName = $"{TypeFullName}.{signature}";
 
@@ -26,7 +27,7 @@ internal sealed class UnsupportedSignatureTests
         string[] Arguments = CreateArguments(Folder, CreateDocumentation(FullName));
 
         using TestConsole Output = new();
-        int Code = Program.Run(Output, Arguments);
+        int Code = await Program.RunAsync(Output, Arguments).ConfigureAwait(false);
         AssemblyContract Contract = Sample.ReadContract(Folder.ReadText(Sample.ContractFileName));
         ImmutableArray<MethodContract> MethodList = Contract.Namespaces[0].Types[0].Methods;
 
@@ -40,7 +41,7 @@ internal sealed class UnsupportedSignatureTests
     }
 
     [Test]
-    public void TestWarningPrintedWithQuietErrors()
+    public async Task TestWarningPrintedWithQuietErrors()
     {
         const string FullName = $"{TypeFullName}.{FunctionPointerSignature}";
 
@@ -48,7 +49,7 @@ internal sealed class UnsupportedSignatureTests
         string[] Arguments = [.. CreateArguments(Folder, CreateDocumentation(FullName)), "--quiet-errors"];
 
         using TestConsole Output = new();
-        int Code = Program.Run(Output, Arguments);
+        int Code = await Program.RunAsync(Output, Arguments).ConfigureAwait(false);
 
         using IDisposable Scope = Assert.EnterMultipleScope();
         Assert.That(Code, Is.EqualTo((int)ExitCode.Success));
@@ -57,7 +58,7 @@ internal sealed class UnsupportedSignatureTests
     }
 
     [Test]
-    public void TestSecondRun()
+    public async Task TestSecondRun()
     {
         const string FullName = $"{TypeFullName}.{FunctionPointerSignature}";
 
@@ -65,11 +66,11 @@ internal sealed class UnsupportedSignatureTests
         string[] Arguments = CreateArguments(Folder, CreateDocumentation(FullName));
 
         using TestConsole FirstOutput = new();
-        int FirstCode = Program.Run(FirstOutput, Arguments);
+        int FirstCode = await Program.RunAsync(FirstOutput, Arguments).ConfigureAwait(false);
         string FirstContent = Folder.ReadText(Sample.ContractFileName);
 
         using TestConsole SecondOutput = new();
-        int SecondCode = Program.Run(SecondOutput, Arguments);
+        int SecondCode = await Program.RunAsync(SecondOutput, Arguments).ConfigureAwait(false);
         string SecondContent = Folder.ReadText(Sample.ContractFileName);
 
         using IDisposable Scope = Assert.EnterMultipleScope();

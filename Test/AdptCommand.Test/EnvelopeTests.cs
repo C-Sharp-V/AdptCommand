@@ -2,6 +2,7 @@ namespace CSharpV.Adpt.Command.Test;
 
 using System;
 using System.Text.Json;
+using System.Threading.Tasks;
 using NUnit.Framework;
 
 [TestFixture]
@@ -53,14 +54,14 @@ internal sealed class EnvelopeTests
     [TestCase(TrailingComma)]
     [TestCase(Comment)]
     [TestCase(TrailingContent)]
-    public void TestInvalidEnvelope(string envelope)
+    public async Task TestInvalidEnvelope(string envelope)
     {
         using TestFolder Folder = new();
         string DocumentationPath = Folder.WriteText(Sample.DocumentationFileName, Sample.ValidDocumentation);
         string ContractPath = Folder.WriteText(Sample.ContractFileName, envelope);
 
         using TestConsole Output = new();
-        int Code = Program.Run(Output, [DocumentationPath, ContractPath]);
+        int Code = await Program.RunAsync(Output, [DocumentationPath, ContractPath]).ConfigureAwait(false);
 
         using IDisposable Scope = Assert.EnterMultipleScope();
         Assert.That(Code, Is.EqualTo((int)ExitCode.InvalidContractFormat));
@@ -92,14 +93,14 @@ internal sealed class EnvelopeTests
     }
 
     [Test]
-    public void TestEmptyFile()
+    public async Task TestEmptyFile()
     {
         using TestFolder Folder = new();
         string DocumentationPath = Folder.WriteText(Sample.DocumentationFileName, Sample.ValidDocumentation);
         string ContractPath = Folder.WriteBytes(Sample.ContractFileName, []);
 
         using TestConsole Output = new();
-        int Code = Program.Run(Output, [DocumentationPath, ContractPath]);
+        int Code = await Program.RunAsync(Output, [DocumentationPath, ContractPath]).ConfigureAwait(false);
 
         using IDisposable Scope = Assert.EnterMultipleScope();
         Assert.That(Code, Is.EqualTo((int)ExitCode.InvalidContractFormat));
@@ -107,14 +108,14 @@ internal sealed class EnvelopeTests
     }
 
     [Test]
-    public void TestInvalidEnvelopeQuiet()
+    public async Task TestInvalidEnvelopeQuiet()
     {
         using TestFolder Folder = new();
         string DocumentationPath = Folder.WriteText(Sample.DocumentationFileName, Sample.ValidDocumentation);
         string ContractPath = Folder.WriteText(Sample.ContractFileName, NotJson);
 
         using TestConsole Output = new();
-        int Code = Program.Run(Output, [DocumentationPath, ContractPath, "-q"]);
+        int Code = await Program.RunAsync(Output, [DocumentationPath, ContractPath, "-q"]).ConfigureAwait(false);
 
         using IDisposable Scope = Assert.EnterMultipleScope();
         Assert.That(Code, Is.EqualTo((int)ExitCode.InvalidContractFormat));
@@ -127,7 +128,7 @@ internal sealed class EnvelopeTests
     [TestCase("1.0 ")]
     [TestCase(" 1.0")]
     [TestCase("v1.0")]
-    public void TestUnsupportedFormatVersion(string version)
+    public async Task TestUnsupportedFormatVersion(string version)
     {
         string Envelope = $$"""{"FormatVersion":"{{version}}",{{ContractProperty}}}""";
 
@@ -136,7 +137,7 @@ internal sealed class EnvelopeTests
         string ContractPath = Folder.WriteText(Sample.ContractFileName, Envelope);
 
         using TestConsole Output = new();
-        int Code = Program.Run(Output, [DocumentationPath, ContractPath]);
+        int Code = await Program.RunAsync(Output, [DocumentationPath, ContractPath]).ConfigureAwait(false);
 
         using IDisposable Scope = Assert.EnterMultipleScope();
         Assert.That(Code, Is.EqualTo((int)ExitCode.InvalidContractFormat));
@@ -146,7 +147,7 @@ internal sealed class EnvelopeTests
     }
 
     [Test]
-    public void TestUnsupportedFormatVersionQuiet()
+    public async Task TestUnsupportedFormatVersionQuiet()
     {
         const string Envelope = $$"""{"FormatVersion":"2.0",{{ContractProperty}}}""";
 
@@ -155,7 +156,7 @@ internal sealed class EnvelopeTests
         string ContractPath = Folder.WriteText(Sample.ContractFileName, Envelope);
 
         using TestConsole Output = new();
-        int Code = Program.Run(Output, [DocumentationPath, ContractPath, "-q"]);
+        int Code = await Program.RunAsync(Output, [DocumentationPath, ContractPath, "-q"]).ConfigureAwait(false);
 
         using IDisposable Scope = Assert.EnterMultipleScope();
         Assert.That(Code, Is.EqualTo((int)ExitCode.InvalidContractFormat));
@@ -165,14 +166,14 @@ internal sealed class EnvelopeTests
     [TestCase(Sample.ValidEnvelope)]
     [TestCase(ReversedOrder)]
     [TestCase(Indented)]
-    public void TestValidEnvelope(string envelope)
+    public async Task TestValidEnvelope(string envelope)
     {
         using TestFolder Folder = new();
         string DocumentationPath = Folder.WriteText(Sample.DocumentationFileName, Sample.ValidDocumentation);
         string ContractPath = Folder.WriteText(Sample.ContractFileName, envelope);
 
         using TestConsole Output = new();
-        int Code = Program.Run(Output, [DocumentationPath, ContractPath]);
+        int Code = await Program.RunAsync(Output, [DocumentationPath, ContractPath]).ConfigureAwait(false);
 
         using IDisposable Scope = Assert.EnterMultipleScope();
         Assert.That(Code, Is.EqualTo((int)ExitCode.Success));
@@ -181,14 +182,14 @@ internal sealed class EnvelopeTests
     }
 
     [Test]
-    public void TestByteOrderMarkAccepted()
+    public async Task TestByteOrderMarkAccepted()
     {
         using TestFolder Folder = new();
         string DocumentationPath = Folder.WriteText(Sample.DocumentationFileName, Sample.ValidDocumentation);
         string ContractPath = Folder.WriteBytes(Sample.ContractFileName, [0xEF, 0xBB, 0xBF, .. Sample.Utf8NoBom.GetBytes(Sample.ValidEnvelope)]);
 
         using TestConsole Output = new();
-        int Code = Program.Run(Output, [DocumentationPath, ContractPath]);
+        int Code = await Program.RunAsync(Output, [DocumentationPath, ContractPath]).ConfigureAwait(false);
 
         using IDisposable Scope = Assert.EnterMultipleScope();
         Assert.That(Code, Is.EqualTo((int)ExitCode.Success));

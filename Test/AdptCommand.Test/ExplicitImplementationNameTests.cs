@@ -2,6 +2,7 @@ namespace CSharpV.Adpt.Command.Test;
 
 using System;
 using System.Collections.Immutable;
+using System.Threading.Tasks;
 using CSharpV.Models;
 using NUnit.Framework;
 
@@ -20,13 +21,13 @@ internal sealed class ExplicitImplementationNameTests
               "Ns#IFoo{Ns#IPair{System#String,System#Int32}}#Bar(System.String@)")]
     [TestCase("System#Numerics#IBinaryInteger<nint>#Bar(System.String)",
               "System#Numerics#IBinaryInteger{nint}#Bar(System.String)")]
-    public void TestMethodNameNormalized(string writtenSignature, string compilerSignature)
+    public async Task TestMethodNameNormalized(string writtenSignature, string compilerSignature)
     {
         using TestFolder Folder = new();
         string[] Arguments = CreateArguments(Folder, CreateDocumentation(MethodMember(writtenSignature)));
 
         using TestConsole Output = new();
-        int Code = Program.Run(Output, Arguments);
+        int Code = await Program.RunAsync(Output, Arguments).ConfigureAwait(false);
         AssemblyContract Contract = Sample.ReadContract(Folder.ReadText(Sample.ContractFileName));
         ImmutableArray<MethodContract> MethodList = Contract.Namespaces[0].Types[0].Methods;
 
@@ -40,7 +41,7 @@ internal sealed class ExplicitImplementationNameTests
     }
 
     [Test]
-    public void TestSameContractAsCompilerForm()
+    public async Task TestSameContractAsCompilerForm()
     {
         using TestFolder WrittenFolder = new();
         string[] WrittenArguments = CreateArguments(WrittenFolder, CreateDocumentation(MethodMember(AtSignSignature)));
@@ -48,9 +49,9 @@ internal sealed class ExplicitImplementationNameTests
         string[] CompilerArguments = CreateArguments(CompilerFolder, CreateDocumentation(MethodMember(AtSignCompilerSignature)));
 
         using TestConsole WrittenOutput = new();
-        int WrittenCode = Program.Run(WrittenOutput, WrittenArguments);
+        int WrittenCode = await Program.RunAsync(WrittenOutput, WrittenArguments).ConfigureAwait(false);
         using TestConsole CompilerOutput = new();
-        int CompilerCode = Program.Run(CompilerOutput, CompilerArguments);
+        int CompilerCode = await Program.RunAsync(CompilerOutput, CompilerArguments).ConfigureAwait(false);
 
         // The hash differs since it is computed from the documentation file.
         AssemblyContract WrittenContract = Sample.ReadContract(WrittenFolder.ReadText(Sample.ContractFileName));
@@ -64,7 +65,7 @@ internal sealed class ExplicitImplementationNameTests
     }
 
     [Test]
-    public void TestInheritDocCrefNormalized()
+    public async Task TestInheritDocCrefNormalized()
     {
         const string MethodSignature = "Read(System.Int32)";
         const string WrittenSignature = "Ns#IFoo<System#String@System#Int32>#Bar(System.String)";
@@ -80,7 +81,7 @@ internal sealed class ExplicitImplementationNameTests
         string[] Arguments = CreateArguments(Folder, CreateDocumentation(Member));
 
         using TestConsole Output = new();
-        int Code = Program.Run(Output, Arguments);
+        int Code = await Program.RunAsync(Output, Arguments).ConfigureAwait(false);
         AssemblyContract Contract = Sample.ReadContract(Folder.ReadText(Sample.ContractFileName));
         ImmutableArray<MethodContract> MethodList = Contract.Namespaces[0].Types[0].Methods;
 
@@ -93,17 +94,17 @@ internal sealed class ExplicitImplementationNameTests
     }
 
     [Test]
-    public void TestSecondRun()
+    public async Task TestSecondRun()
     {
         using TestFolder Folder = new();
         string[] Arguments = CreateArguments(Folder, CreateDocumentation(MethodMember(AtSignSignature)));
 
         using TestConsole FirstOutput = new();
-        int FirstCode = Program.Run(FirstOutput, Arguments);
+        int FirstCode = await Program.RunAsync(FirstOutput, Arguments).ConfigureAwait(false);
         string FirstContent = Folder.ReadText(Sample.ContractFileName);
 
         using TestConsole SecondOutput = new();
-        int SecondCode = Program.Run(SecondOutput, Arguments);
+        int SecondCode = await Program.RunAsync(SecondOutput, Arguments).ConfigureAwait(false);
         string SecondContent = Folder.ReadText(Sample.ContractFileName);
 
         using IDisposable Scope = Assert.EnterMultipleScope();

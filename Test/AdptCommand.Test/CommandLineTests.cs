@@ -2,16 +2,17 @@ namespace CSharpV.Adpt.Command.Test;
 
 using System;
 using System.Linq;
+using System.Threading.Tasks;
 using NUnit.Framework;
 
 [TestFixture]
 internal sealed class CommandLineTests
 {
     [Test]
-    public void TestHelp()
+    public async Task TestHelp()
     {
         using TestConsole Output = new();
-        int Code = Program.Run(Output, ["--help"]);
+        int Code = await Program.RunAsync(Output, ["--help"]).ConfigureAwait(false);
 
         using IDisposable Scope = Assert.EnterMultipleScope();
         Assert.That(Code, Is.EqualTo((int)ExitCode.Success));
@@ -20,10 +21,10 @@ internal sealed class CommandLineTests
     }
 
     [Test]
-    public void TestNoArgument()
+    public async Task TestNoArgument()
     {
         using TestConsole Output = new();
-        int Code = Program.Run(Output, []);
+        int Code = await Program.RunAsync(Output, []).ConfigureAwait(false);
 
         using IDisposable Scope = Assert.EnterMultipleScope();
         Assert.That(Code, Is.EqualTo((int)ExitCode.InvalidCommandLine));
@@ -31,13 +32,13 @@ internal sealed class CommandLineTests
     }
 
     [Test]
-    public void TestMissingContractArgument()
+    public async Task TestMissingContractArgument()
     {
         using TestFolder Folder = new();
         string DocumentationPath = Folder.WriteText(Sample.DocumentationFileName, Sample.ValidDocumentation);
 
         using TestConsole Output = new();
-        int Code = Program.Run(Output, [DocumentationPath]);
+        int Code = await Program.RunAsync(Output, [DocumentationPath]).ConfigureAwait(false);
 
         using IDisposable Scope = Assert.EnterMultipleScope();
         Assert.That(Code, Is.EqualTo((int)ExitCode.InvalidCommandLine));
@@ -46,14 +47,14 @@ internal sealed class CommandLineTests
     }
 
     [Test]
-    public void TestExtraArgument()
+    public async Task TestExtraArgument()
     {
         using TestFolder Folder = new();
         string DocumentationPath = Folder.WriteText(Sample.DocumentationFileName, Sample.ValidDocumentation);
         string ContractPath = Folder.GetPath(Sample.ContractFileName);
 
         using TestConsole Output = new();
-        int Code = Program.Run(Output, [DocumentationPath, ContractPath, "extra"]);
+        int Code = await Program.RunAsync(Output, [DocumentationPath, ContractPath, "extra"]).ConfigureAwait(false);
 
         using IDisposable Scope = Assert.EnterMultipleScope();
         Assert.That(Code, Is.EqualTo((int)ExitCode.InvalidCommandLine));
@@ -64,14 +65,14 @@ internal sealed class CommandLineTests
     [TestCase("--unknown")]
     [TestCase("--unknown -q")]
     [TestCase("--unknown --quiet-errors")]
-    public void TestUnknownOption(string options)
+    public async Task TestUnknownOption(string options)
     {
         using TestFolder Folder = new();
         string DocumentationPath = Folder.WriteText(Sample.DocumentationFileName, Sample.ValidDocumentation);
         string ContractPath = Folder.GetPath(Sample.ContractFileName);
 
         using TestConsole Output = new();
-        int Code = Program.Run(Output, [DocumentationPath, ContractPath, .. options.Split(' ')]);
+        int Code = await Program.RunAsync(Output, [DocumentationPath, ContractPath, .. options.Split(' ')]).ConfigureAwait(false);
 
         using IDisposable Scope = Assert.EnterMultipleScope();
         Assert.That(Code, Is.EqualTo((int)ExitCode.InvalidCommandLine));
@@ -80,14 +81,14 @@ internal sealed class CommandLineTests
     }
 
     [Test]
-    public void TestMisspelledOption()
+    public async Task TestMisspelledOption()
     {
         using TestFolder Folder = new();
         string DocumentationPath = Folder.WriteText(Sample.DocumentationFileName, Sample.ValidDocumentation);
         string ContractPath = Folder.GetPath(Sample.ContractFileName);
 
         using TestConsole Output = new();
-        int Code = Program.Run(Output, [DocumentationPath, ContractPath, "--verbos"]);
+        int Code = await Program.RunAsync(Output, [DocumentationPath, ContractPath, "--verbos"]).ConfigureAwait(false);
 
         using IDisposable Scope = Assert.EnterMultipleScope();
         Assert.That(Code, Is.EqualTo((int)ExitCode.InvalidCommandLine));
@@ -95,14 +96,14 @@ internal sealed class CommandLineTests
     }
 
     [Test]
-    public void TestUnknownOptionWithoutSuggestion()
+    public async Task TestUnknownOptionWithoutSuggestion()
     {
         using TestFolder Folder = new();
         string DocumentationPath = Folder.WriteText(Sample.DocumentationFileName, Sample.ValidDocumentation);
         string ContractPath = Folder.GetPath(Sample.ContractFileName);
 
         using TestConsole Output = new();
-        int Code = Program.Run(Output, [DocumentationPath, ContractPath, "--zzzzzzzzzzzzzzzz"]);
+        int Code = await Program.RunAsync(Output, [DocumentationPath, ContractPath, "--zzzzzzzzzzzzzzzz"]).ConfigureAwait(false);
 
         using IDisposable Scope = Assert.EnterMultipleScope();
         Assert.That(Code, Is.EqualTo((int)ExitCode.InvalidCommandLine));
@@ -112,14 +113,14 @@ internal sealed class CommandLineTests
     [TestCase("--max-pattern-to-display=abc")]
     [TestCase("--max-pattern-to-display=1.5")]
     [TestCase("--max-pattern-to-display=abc -q")]
-    public void TestMaxPatternNotNumber(string options)
+    public async Task TestMaxPatternNotNumber(string options)
     {
         using TestFolder Folder = new();
         string DocumentationPath = Folder.WriteText(Sample.DocumentationFileName, Sample.ValidDocumentation);
         string ContractPath = Folder.GetPath(Sample.ContractFileName);
 
         using TestConsole Output = new();
-        int Code = Program.Run(Output, [DocumentationPath, ContractPath, .. options.Split(' ')]);
+        int Code = await Program.RunAsync(Output, [DocumentationPath, ContractPath, .. options.Split(' ')]).ConfigureAwait(false);
 
         using IDisposable Scope = Assert.EnterMultipleScope();
         Assert.That(Code, Is.EqualTo((int)ExitCode.InvalidCommandLine));
@@ -130,7 +131,7 @@ internal sealed class CommandLineTests
     [TestCase("--max-pattern-to-display=-1")]
     [TestCase("--max-pattern-to-display=-1 -q")]
     [TestCase("--max-pattern-to-display=-1 --quiet-errors")]
-    public void TestMaxPatternNegative(string options)
+    public async Task TestMaxPatternNegative(string options)
     {
         const string Expected = "Invalid Max Pattern value.";
 
@@ -139,7 +140,7 @@ internal sealed class CommandLineTests
         string ContractPath = Folder.GetPath(Sample.ContractFileName);
 
         using TestConsole Output = new();
-        int Code = Program.Run(Output, [DocumentationPath, ContractPath, .. options.Split(' ')]);
+        int Code = await Program.RunAsync(Output, [DocumentationPath, ContractPath, .. options.Split(' ')]).ConfigureAwait(false);
 
         using IDisposable Scope = Assert.EnterMultipleScope();
         Assert.That(Code, Is.EqualTo((int)ExitCode.InvalidCommandLine));
@@ -148,7 +149,7 @@ internal sealed class CommandLineTests
     }
 
     [Test]
-    public void TestMaxPatternCheckedBeforeFiles()
+    public async Task TestMaxPatternCheckedBeforeFiles()
     {
         const string Expected = "Invalid Max Pattern value.";
 
@@ -157,7 +158,7 @@ internal sealed class CommandLineTests
         string ContractPath = Folder.GetPath(Sample.ContractFileName);
 
         using TestConsole Output = new();
-        int Code = Program.Run(Output, [DocumentationPath, ContractPath, "--max-pattern-to-display=-1"]);
+        int Code = await Program.RunAsync(Output, [DocumentationPath, ContractPath, "--max-pattern-to-display=-1"]).ConfigureAwait(false);
 
         using IDisposable Scope = Assert.EnterMultipleScope();
         Assert.That(Code, Is.EqualTo((int)ExitCode.InvalidCommandLine));

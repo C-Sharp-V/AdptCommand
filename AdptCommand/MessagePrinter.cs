@@ -2,6 +2,8 @@ namespace CSharpV.Adpt.Command;
 
 using System;
 using System.IO;
+using System.Threading;
+using System.Threading.Tasks;
 using McMaster.Extensions.CommandLineUtils;
 using Microsoft.Extensions.Logging;
 
@@ -30,6 +32,23 @@ internal sealed class MessagePrinter(IConsole console, bool isVerbose, bool isQu
         {
             console.Out.WriteLine(message);
         }
+    }
+
+    /// <summary>
+    /// Prints a message sent by the library, unless cancellation is requested.
+    /// </summary>
+    /// <param name="level">The message level.</param>
+    /// <param name="message">The message.</param>
+    /// <param name="cancellationToken">The token to monitor for cancellation requests.</param>
+    /// <returns>A completed task, or a canceled task if cancellation is requested.</returns>
+    // Returning a canceled task lets the library observe a cancellation even when the callback is its only async call.
+    internal Task PrintAsync(LogLevel level, string message, CancellationToken cancellationToken)
+    {
+        if (cancellationToken.IsCancellationRequested)
+            return Task.FromCanceled(cancellationToken);
+
+        Print(level, message);
+        return Task.CompletedTask;
     }
 
     /// <summary>

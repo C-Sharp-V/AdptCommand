@@ -1,6 +1,7 @@
 namespace CSharpV.Adpt.Command.Test;
 
 using System;
+using System.Threading.Tasks;
 using CSharpV.Models;
 using NUnit.Framework;
 
@@ -10,7 +11,7 @@ internal sealed class ContractCreationTests
     [TestCase(Sample.DocumentationFileName, Sample.AssemblyName)]
     [TestCase("My.Library.xml", "My.Library")]
     [TestCase("NoExtension", "NoExtension")]
-    public void TestNewContractContent(string documentationFileName, string expectedName)
+    public async Task TestNewContractContent(string documentationFileName, string expectedName)
     {
         const string ContractFileName = "New.json";
 
@@ -19,7 +20,7 @@ internal sealed class ContractCreationTests
         string ContractPath = Folder.GetPath(ContractFileName);
 
         using TestConsole Output = new();
-        int Code = Program.Run(Output, [DocumentationPath, ContractPath]);
+        int Code = await Program.RunAsync(Output, [DocumentationPath, ContractPath]).ConfigureAwait(false);
 
         using IDisposable Scope = Assert.EnterMultipleScope();
         Assert.That(Code, Is.EqualTo((int)ExitCode.ConversionError));
@@ -28,7 +29,7 @@ internal sealed class ContractCreationTests
     }
 
     [Test]
-    public void TestNewContractVersionFromAssembly()
+    public async Task TestNewContractVersionFromAssembly()
     {
         using TestFolder Folder = new();
         string DocumentationPath = Folder.WriteText(Sample.DocumentationFileName, Sample.NoAssemblyNameDocumentation);
@@ -36,7 +37,7 @@ internal sealed class ContractCreationTests
         Sample.CopyApplicationAssembly(Folder, Sample.AssemblyFileName);
 
         using TestConsole Output = new();
-        int Code = Program.Run(Output, [DocumentationPath, ContractPath]);
+        int Code = await Program.RunAsync(Output, [DocumentationPath, ContractPath]).ConfigureAwait(false);
 
         using IDisposable Scope = Assert.EnterMultipleScope();
         Assert.That(Code, Is.EqualTo((int)ExitCode.ConversionError));
@@ -44,7 +45,7 @@ internal sealed class ContractCreationTests
     }
 
     [Test]
-    public void TestNewContractInvalidAssembly()
+    public async Task TestNewContractInvalidAssembly()
     {
         using TestFolder Folder = new();
         string DocumentationPath = Folder.WriteText(Sample.DocumentationFileName, Sample.NoAssemblyNameDocumentation);
@@ -52,7 +53,7 @@ internal sealed class ContractCreationTests
         _ = Folder.WriteText(Sample.AssemblyFileName, "This is not an assembly.");
 
         using TestConsole Output = new();
-        int Code = Program.Run(Output, [DocumentationPath, ContractPath]);
+        int Code = await Program.RunAsync(Output, [DocumentationPath, ContractPath]).ConfigureAwait(false);
 
         using IDisposable Scope = Assert.EnterMultipleScope();
         Assert.That(Code, Is.EqualTo((int)ExitCode.ConversionError));
@@ -60,7 +61,7 @@ internal sealed class ContractCreationTests
     }
 
     [Test]
-    public void TestNewContractIgnoresExeAssembly()
+    public async Task TestNewContractIgnoresExeAssembly()
     {
         const string ExeFileName = $"{Sample.AssemblyName}.exe";
 
@@ -70,7 +71,7 @@ internal sealed class ContractCreationTests
         Sample.CopyApplicationAssembly(Folder, ExeFileName);
 
         using TestConsole Output = new();
-        int Code = Program.Run(Output, [DocumentationPath, ContractPath]);
+        int Code = await Program.RunAsync(Output, [DocumentationPath, ContractPath]).ConfigureAwait(false);
 
         using IDisposable Scope = Assert.EnterMultipleScope();
         Assert.That(Code, Is.EqualTo((int)ExitCode.ConversionError));
@@ -78,7 +79,7 @@ internal sealed class ContractCreationTests
     }
 
     [Test]
-    public void TestNewContractConversion()
+    public async Task TestNewContractConversion()
     {
         using TestFolder Folder = new();
         string DocumentationPath = Folder.WriteText(Sample.DocumentationFileName, Sample.ValidDocumentation);
@@ -87,7 +88,7 @@ internal sealed class ContractCreationTests
         string ExpectedHash = Sample.ComputeHash(Folder.ReadBytes(Sample.DocumentationFileName));
 
         using TestConsole Output = new();
-        int Code = Program.Run(Output, [DocumentationPath, ContractPath]);
+        int Code = await Program.RunAsync(Output, [DocumentationPath, ContractPath]).ConfigureAwait(false);
         AssemblyContract Contract = Sample.ReadContract(Folder.ReadText(Sample.ContractFileName));
 
         using IDisposable Scope = Assert.EnterMultipleScope();

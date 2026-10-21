@@ -1,7 +1,8 @@
-﻿namespace CSharpV.Adpt.Command;
+namespace CSharpV.Adpt.Command;
 
 using System.ComponentModel.DataAnnotations;
 using System.Linq;
+using System.Threading.Tasks;
 using McMaster.Extensions.CommandLineUtils;
 
 /// <summary>
@@ -18,32 +19,33 @@ internal partial class Program(IFileOperations files)
     /// </summary>
     /// <param name="arguments">Command-line arguments.</param>
     /// <returns>The exit code: zero if no error occurred; otherwise, the code of the error.</returns>
-    public static int Main(string[] arguments) => Run(PhysicalConsole.Singleton, arguments);
+    public static Task<int> Main(string[] arguments) => RunAsync(PhysicalConsole.Singleton, arguments);
 
     /// <summary>
     /// Runs the application with the specified console, on the files of the file system.
     /// </summary>
-    /// <param name="console">The console that receives the output of the application.</param>
+    /// <param name="console">The console that receives the output of the application, and Ctrl+C.</param>
     /// <param name="arguments">Command-line arguments.</param>
     /// <returns>The exit code: zero if no error occurred; otherwise, the code of the error.</returns>
-    internal static int Run(IConsole console, string[] arguments)
-        => Run(console, PhysicalFileOperations.Instance, arguments);
+    internal static Task<int> RunAsync(IConsole console, string[] arguments)
+        => RunAsync(console, PhysicalFileOperations.Instance, arguments);
 
     /// <summary>
     /// Runs the application with the specified console and file operations.
     /// </summary>
-    /// <param name="console">The console that receives the output of the application.</param>
+    /// <param name="console">The console that receives the output of the application, and Ctrl+C.</param>
     /// <param name="files">The operations of the application on files.</param>
     /// <param name="arguments">Command-line arguments.</param>
     /// <returns>The exit code: zero if no error occurred; otherwise, the code of the error.</returns>
-    internal static int Run(IConsole console, IFileOperations files, string[] arguments)
+    internal static async Task<int> RunAsync(IConsole console, IFileOperations files, string[] arguments)
     {
         using CommandLineApplication<Program> Application = new(console);
+        using CancelKeyHandler CancelKey = new(console);
         _ = Application.Conventions.UseDefaultConventions().UseConstructorInjection(new ApplicationServices(files));
 
         try
         {
-            return Application.Execute(arguments);
+            return await Application.ExecuteAsync(arguments, CancelKey.Token).ConfigureAwait(false);
         }
         catch (CommandParsingException args)
         {

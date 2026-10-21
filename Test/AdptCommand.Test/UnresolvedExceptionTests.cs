@@ -2,6 +2,7 @@ namespace CSharpV.Adpt.Command.Test;
 
 using System;
 using System.Collections.Immutable;
+using System.Threading.Tasks;
 using CSharpV.Models;
 using NUnit.Framework;
 
@@ -12,7 +13,7 @@ internal sealed class UnresolvedExceptionTests
     private const string ReadSignature = "Read(System.String)";
 
     [Test]
-    public void TestUnresolvedExceptionIgnored()
+    public async Task TestUnresolvedExceptionIgnored()
     {
         const string Exceptions = """
             <exception cref="!:NoSuchException">The text is invalid.</exception>
@@ -23,7 +24,7 @@ internal sealed class UnresolvedExceptionTests
         string[] Arguments = CreateArguments(Folder, CreateDocumentation(Exceptions));
 
         using TestConsole Output = new();
-        int Code = Program.Run(Output, Arguments);
+        int Code = await Program.RunAsync(Output, Arguments).ConfigureAwait(false);
         AssemblyContract Contract = Sample.ReadContract(Folder.ReadText(Sample.ContractFileName));
         ImmutableArray<MethodContract> MethodList = Contract.Namespaces[0].Types[0].Methods;
 
@@ -36,7 +37,7 @@ internal sealed class UnresolvedExceptionTests
     }
 
     [Test]
-    public void TestOnlyUnresolvedException()
+    public async Task TestOnlyUnresolvedException()
     {
         const string Exceptions = """<exception cref="!:NoSuchException">The text is invalid.</exception>""";
 
@@ -44,7 +45,7 @@ internal sealed class UnresolvedExceptionTests
         string[] Arguments = CreateArguments(Folder, CreateDocumentation(Exceptions));
 
         using TestConsole Output = new();
-        int Code = Program.Run(Output, Arguments);
+        int Code = await Program.RunAsync(Output, Arguments).ConfigureAwait(false);
         AssemblyContract Contract = Sample.ReadContract(Folder.ReadText(Sample.ContractFileName));
 
         using IDisposable Scope = Assert.EnterMultipleScope();
@@ -57,13 +58,13 @@ internal sealed class UnresolvedExceptionTests
     [Test]
     [TestCase("M:Sample.Text.FileReader.Close")]
     [TestCase("P:Sample.Text.FileReader.Text")]
-    public void TestInvalidCref(string cref)
+    public async Task TestInvalidCref(string cref)
     {
         using TestFolder Folder = new();
         string[] Arguments = CreateArguments(Folder, CreateDocumentation($"""<exception cref="{cref}">The text is invalid.</exception>"""));
 
         using TestConsole Output = new();
-        int Code = Program.Run(Output, Arguments);
+        int Code = await Program.RunAsync(Output, Arguments).ConfigureAwait(false);
 
         using IDisposable Scope = Assert.EnterMultipleScope();
         Assert.That(Code, Is.EqualTo((int)ExitCode.ConversionError));

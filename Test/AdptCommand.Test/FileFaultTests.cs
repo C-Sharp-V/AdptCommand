@@ -3,6 +3,7 @@ namespace CSharpV.Adpt.Command.Test;
 using System;
 using System.IO;
 using System.Linq;
+using System.Threading.Tasks;
 using NUnit.Framework;
 
 [TestFixture]
@@ -12,7 +13,7 @@ internal sealed class FileFaultTests
     private const string InitializationError = "Unable to initialize the default contract.";
 
     [Test]
-    public void TestContractInitFailed()
+    public async Task TestContractInitFailed()
     {
         FaultyFileOperations Files = new() { IsOpenWriteFailing = (p, mode) => mode == FileMode.Truncate };
 
@@ -21,7 +22,7 @@ internal sealed class FileFaultTests
         string ContractPath = Folder.GetPath(Sample.ContractFileName);
 
         using TestConsole Output = new();
-        int Code = Program.Run(Output, Files, [DocumentationPath, ContractPath]);
+        int Code = await Program.RunAsync(Output, Files, [DocumentationPath, ContractPath]).ConfigureAwait(false);
 
         using IDisposable Scope = Assert.EnterMultipleScope();
         Assert.That(Code, Is.EqualTo((int)ExitCode.ContractInitFailed));
@@ -31,7 +32,7 @@ internal sealed class FileFaultTests
     }
 
     [Test]
-    public void TestContractInitFailedQuiet()
+    public async Task TestContractInitFailedQuiet()
     {
         FaultyFileOperations Files = new() { IsOpenWriteFailing = (p, mode) => mode == FileMode.Truncate };
 
@@ -40,7 +41,7 @@ internal sealed class FileFaultTests
         string ContractPath = Folder.GetPath(Sample.ContractFileName);
 
         using TestConsole Output = new();
-        int Code = Program.Run(Output, Files, [DocumentationPath, ContractPath, "-q"]);
+        int Code = await Program.RunAsync(Output, Files, [DocumentationPath, ContractPath, "-q"]).ConfigureAwait(false);
 
         using IDisposable Scope = Assert.EnterMultipleScope();
         Assert.That(Code, Is.EqualTo((int)ExitCode.ContractInitFailed));
@@ -49,7 +50,7 @@ internal sealed class FileFaultTests
     }
 
     [Test]
-    public void TestContractInitFailedDeleteFailed()
+    public async Task TestContractInitFailedDeleteFailed()
     {
         FaultyFileOperations Files = new()
         {
@@ -62,7 +63,7 @@ internal sealed class FileFaultTests
         string ContractPath = Folder.GetPath(Sample.ContractFileName);
 
         using TestConsole Output = new();
-        int Code = Program.Run(Output, Files, [DocumentationPath, ContractPath]);
+        int Code = await Program.RunAsync(Output, Files, [DocumentationPath, ContractPath]).ConfigureAwait(false);
 
         using IDisposable Scope = Assert.EnterMultipleScope();
         Assert.That(Code, Is.EqualTo((int)ExitCode.ContractInitFailed));
@@ -71,7 +72,7 @@ internal sealed class FileFaultTests
     }
 
     [Test]
-    public void TestTemporaryFileNotCreated()
+    public async Task TestTemporaryFileNotCreated()
     {
         FaultyFileOperations Files = new() { IsOpenWriteFailing = (p, mode) => p.EndsWith(TemporaryExtension, StringComparison.Ordinal) };
 
@@ -80,7 +81,7 @@ internal sealed class FileFaultTests
         string ContractPath = Folder.WriteText(Sample.ContractFileName, Sample.ValidEnvelope);
 
         using TestConsole Output = new();
-        int Code = Program.Run(Output, Files, [DocumentationPath, ContractPath]);
+        int Code = await Program.RunAsync(Output, Files, [DocumentationPath, ContractPath]).ConfigureAwait(false);
 
         using IDisposable Scope = Assert.EnterMultipleScope();
         Assert.That(Code, Is.EqualTo((int)ExitCode.WriteContractError));
@@ -91,7 +92,7 @@ internal sealed class FileFaultTests
     }
 
     [Test]
-    public void TestReplaceFailed()
+    public async Task TestReplaceFailed()
     {
         FaultyFileOperations Files = new() { IsMoveFailing = p => true };
 
@@ -100,7 +101,7 @@ internal sealed class FileFaultTests
         string ContractPath = Folder.WriteText(Sample.ContractFileName, Sample.ValidEnvelope);
 
         using TestConsole Output = new();
-        int Code = Program.Run(Output, Files, [DocumentationPath, ContractPath]);
+        int Code = await Program.RunAsync(Output, Files, [DocumentationPath, ContractPath]).ConfigureAwait(false);
 
         using IDisposable Scope = Assert.EnterMultipleScope();
         Assert.That(Code, Is.EqualTo((int)ExitCode.WriteContractError));
@@ -110,7 +111,7 @@ internal sealed class FileFaultTests
     }
 
     [Test]
-    public void TestReplaceFailedDeleteFailed()
+    public async Task TestReplaceFailedDeleteFailed()
     {
         FaultyFileOperations Files = new()
         {
@@ -123,7 +124,7 @@ internal sealed class FileFaultTests
         string ContractPath = Folder.WriteText(Sample.ContractFileName, Sample.ValidEnvelope);
 
         using TestConsole Output = new();
-        int Code = Program.Run(Output, Files, [DocumentationPath, ContractPath]);
+        int Code = await Program.RunAsync(Output, Files, [DocumentationPath, ContractPath]).ConfigureAwait(false);
         string[] TemporaryFileNames = [.. Folder.GetFileNames().Where(p => p.EndsWith(TemporaryExtension, StringComparison.Ordinal))];
 
         using IDisposable Scope = Assert.EnterMultipleScope();

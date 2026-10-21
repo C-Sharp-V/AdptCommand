@@ -2,6 +2,7 @@ namespace CSharpV.Adpt.Command.Test;
 
 using System;
 using System.Linq;
+using System.Threading.Tasks;
 using NUnit.Framework;
 
 [TestFixture]
@@ -24,13 +25,13 @@ internal sealed class QuietWarningsTests
     ];
 
     [Test]
-    public void TestWarningDisplayedWithoutOption()
+    public async Task TestWarningDisplayedWithoutOption()
     {
         using TestFolder Folder = new();
         string[] Arguments = CreateArguments(Folder);
 
         using TestConsole Output = new();
-        int Code = Program.Run(Output, Arguments);
+        int Code = await Program.RunAsync(Output, Arguments).ConfigureAwait(false);
 
         using IDisposable Scope = Assert.EnterMultipleScope();
         Assert.That(Code, Is.EqualTo((int)ExitCode.Success));
@@ -40,13 +41,13 @@ internal sealed class QuietWarningsTests
 
     [TestCase("-w")]
     [TestCase("--quiet-warnings")]
-    public void TestWarningHidden(string option)
+    public async Task TestWarningHidden(string option)
     {
         using TestFolder Folder = new();
         string[] Arguments = CreateArguments(Folder);
 
         using TestConsole Output = new();
-        int Code = Program.Run(Output, [.. Arguments, option]);
+        int Code = await Program.RunAsync(Output, [.. Arguments, option]).ConfigureAwait(false);
 
         using IDisposable Scope = Assert.EnterMultipleScope();
         Assert.That(Code, Is.EqualTo((int)ExitCode.Success));
@@ -55,13 +56,13 @@ internal sealed class QuietWarningsTests
     }
 
     [Test]
-    public void TestOtherMessagesDisplayed()
+    public async Task TestOtherMessagesDisplayed()
     {
         using TestFolder Folder = new();
         string[] Arguments = CreateArguments(Folder);
 
         using TestConsole Output = new();
-        int Code = Program.Run(Output, [.. Arguments, "-w", "-a"]);
+        int Code = await Program.RunAsync(Output, [.. Arguments, "-w", "-a"]).ConfigureAwait(false);
 
         using IDisposable Scope = Assert.EnterMultipleScope();
         Assert.That(Code, Is.EqualTo((int)ExitCode.Success));
@@ -70,7 +71,7 @@ internal sealed class QuietWarningsTests
     }
 
     [Test]
-    public void TestWarningHiddenWithVerbose()
+    public async Task TestWarningHiddenWithVerbose()
     {
         using TestFolder VerboseFolder = new();
         string[] VerboseArguments = CreateArguments(VerboseFolder);
@@ -78,9 +79,9 @@ internal sealed class QuietWarningsTests
         string[] QuietArguments = CreateArguments(QuietFolder);
 
         using TestConsole VerboseOutput = new();
-        int VerboseCode = Program.Run(VerboseOutput, [.. VerboseArguments, "-v"]);
+        int VerboseCode = await Program.RunAsync(VerboseOutput, [.. VerboseArguments, "-v"]).ConfigureAwait(false);
         using TestConsole QuietOutput = new();
-        int QuietCode = Program.Run(QuietOutput, [.. QuietArguments, "-v", "-w"]);
+        int QuietCode = await Program.RunAsync(QuietOutput, [.. QuietArguments, "-v", "-w"]).ConfigureAwait(false);
 
         using IDisposable Scope = Assert.EnterMultipleScope();
         Assert.That(VerboseCode, Is.EqualTo((int)ExitCode.Success));
@@ -91,13 +92,13 @@ internal sealed class QuietWarningsTests
     }
 
     [Test]
-    public void TestErrorDisplayed()
+    public async Task TestErrorDisplayed()
     {
         using TestFolder Folder = new();
         string DocumentationPath = Folder.GetPath(Sample.DocumentationFileName);
 
         using TestConsole Output = new();
-        int Code = Program.Run(Output, [DocumentationPath, Folder.GetPath(Sample.ContractFileName), "-w"]);
+        int Code = await Program.RunAsync(Output, [DocumentationPath, Folder.GetPath(Sample.ContractFileName), "-w"]).ConfigureAwait(false);
 
         using IDisposable Scope = Assert.EnterMultipleScope();
         Assert.That(Code, Is.EqualTo((int)ExitCode.NoDocumentationFile));

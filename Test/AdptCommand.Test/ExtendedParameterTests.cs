@@ -2,6 +2,7 @@ namespace CSharpV.Adpt.Command.Test;
 
 using System;
 using System.Collections.Immutable;
+using System.Threading.Tasks;
 using CSharpV.Models;
 using NUnit.Framework;
 
@@ -38,13 +39,13 @@ internal sealed class ExtendedParameterTests
         """;
 
     [Test]
-    public void TestExtendedParameters()
+    public async Task TestExtendedParameters()
     {
         using TestFolder Folder = new();
         string[] Arguments = CreateArguments(Folder, Documentation);
 
         using TestConsole Output = new();
-        int Code = Program.Run(Output, Arguments);
+        int Code = await Program.RunAsync(Output, Arguments).ConfigureAwait(false);
         AssemblyContract Contract = Sample.ReadContract(Folder.ReadText(Sample.ContractFileName));
         ImmutableArray<MethodContract> MethodList = Contract.Namespaces[0].Types[0].Methods;
 
@@ -59,17 +60,17 @@ internal sealed class ExtendedParameterTests
     }
 
     [Test]
-    public void TestExtendedParametersSecondRun()
+    public async Task TestExtendedParametersSecondRun()
     {
         using TestFolder Folder = new();
         string[] Arguments = CreateArguments(Folder, Documentation);
 
         using TestConsole FirstOutput = new();
-        int FirstCode = Program.Run(FirstOutput, Arguments);
+        int FirstCode = await Program.RunAsync(FirstOutput, Arguments).ConfigureAwait(false);
         string FirstContent = Folder.ReadText(Sample.ContractFileName);
 
         using TestConsole SecondOutput = new();
-        int SecondCode = Program.Run(SecondOutput, Arguments);
+        int SecondCode = await Program.RunAsync(SecondOutput, Arguments).ConfigureAwait(false);
         string SecondContent = Folder.ReadText(Sample.ContractFileName);
 
         using IDisposable Scope = Assert.EnterMultipleScope();

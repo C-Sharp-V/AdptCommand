@@ -49,4 +49,9 @@ internal enum ExitCode
     /// The code contract file does not follow the code contract file format, or its format version is not supported.
     /// </summary>
     InvalidContractFormat = -7,
+
+    /// <summary>
+    /// The user pressed Ctrl+C.
+    /// </summary>
+    Canceled = -8,
 }

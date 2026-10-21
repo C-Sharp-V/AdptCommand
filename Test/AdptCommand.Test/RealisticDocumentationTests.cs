@@ -2,6 +2,7 @@ namespace CSharpV.Adpt.Command.Test;
 
 using System;
 using System.Linq;
+using System.Threading.Tasks;
 using CSharpV.Models;
 using NUnit.Framework;
 
@@ -18,13 +19,13 @@ internal sealed class RealisticDocumentationTests
     [TestCase(TextBufferType, "System#IComparable{Sample#Text#TextBuffer}#CompareTo(Sample.Text.TextBuffer)", new string[] { "other is not null" }, Description = "Explicit interface implementation")]
     [TestCase(EntryType, "Set(`0,`1)", new string[] { "key is not null" }, Description = "Member of a nested generic type")]
     [TestCase(CacheType, "Remove(Sample.Text.Cache{`0}.Entry{System.String})", new string[] { "entry is not null" }, Description = "Nested generic type in a parameter")]
-    public void TestRealisticMember(string typeSignature, string signature, string[] conditions)
+    public async Task TestRealisticMember(string typeSignature, string signature, string[] conditions)
     {
         using TestFolder Folder = new();
         string[] Arguments = CreateRealistic(Folder);
 
         using TestConsole Output = new();
-        int Code = Program.Run(Output, Arguments);
+        int Code = await Program.RunAsync(Output, Arguments).ConfigureAwait(false);
         MethodContract? Method = FindMethod(Folder, typeSignature, signature);
 
         using IDisposable Scope = Assert.EnterMultipleScope();
@@ -34,13 +35,13 @@ internal sealed class RealisticDocumentationTests
     }
 
     [Test]
-    public void TestExplicitImplementationInheritDoc()
+    public async Task TestExplicitImplementationInheritDoc()
     {
         using TestFolder Folder = new();
         string[] Arguments = CreateRealistic(Folder);
 
         using TestConsole Output = new();
-        int Code = Program.Run(Output, Arguments);
+        int Code = await Program.RunAsync(Output, Arguments).ConfigureAwait(false);
         MethodContract? Method = FindMethod(Folder, TextBufferType, "System#IDisposable#Dispose");
 
         using IDisposable Scope = Assert.EnterMultipleScope();
@@ -49,13 +50,13 @@ internal sealed class RealisticDocumentationTests
     }
 
     [Test]
-    public void TestStaticConstructorAccepted()
+    public async Task TestStaticConstructorAccepted()
     {
         using TestFolder Folder = new();
         string[] Arguments = CreateRealistic(Folder);
 
         using TestConsole Output = new();
-        int Code = Program.Run(Output, Arguments);
+        int Code = await Program.RunAsync(Output, Arguments).ConfigureAwait(false);
         MethodContract? Method = FindMethod(Folder, TextBufferType, "#cctor");
 
         using IDisposable Scope = Assert.EnterMultipleScope();
@@ -65,13 +66,13 @@ internal sealed class RealisticDocumentationTests
     }
 
     [Test]
-    public void TestDeclaredConditions()
+    public async Task TestDeclaredConditions()
     {
         using TestFolder Folder = new();
         string[] Arguments = CreateRealistic(Folder);
 
         using TestConsole Output = new();
-        int Code = Program.Run(Output, Arguments);
+        int Code = await Program.RunAsync(Output, Arguments).ConfigureAwait(false);
         MethodContract? Method = FindMethod(Folder, TextBufferType, "Insert(System.Int32,System.String)");
 
         using IDisposable Scope = Assert.EnterMultipleScope();
@@ -83,13 +84,13 @@ internal sealed class RealisticDocumentationTests
     }
 
     [Test]
-    public void TestGeneratedConditionReplaced()
+    public async Task TestGeneratedConditionReplaced()
     {
         using TestFolder Folder = new();
         string[] Arguments = CreateRealistic(Folder);
 
         using TestConsole Output = new();
-        int Code = Program.Run(Output, Arguments);
+        int Code = await Program.RunAsync(Output, Arguments).ConfigureAwait(false);
         MethodContract? Method = FindMethod(Folder, TextBufferType, "SetClass(System.String)");
 
         using IDisposable Scope = Assert.EnterMultipleScope();
@@ -99,13 +100,13 @@ internal sealed class RealisticDocumentationTests
     }
 
     [Test]
-    public void TestConditionWithoutSourceReplaced()
+    public async Task TestConditionWithoutSourceReplaced()
     {
         using TestFolder Folder = new();
         string[] Arguments = CreateRealistic(Folder);
 
         using TestConsole Output = new();
-        int Code = Program.Run(Output, Arguments);
+        int Code = await Program.RunAsync(Output, Arguments).ConfigureAwait(false);
         MethodContract? Method = FindMethod(Folder, TextBufferType, "#ctor(System.String)");
 
         using IDisposable Scope = Assert.EnterMultipleScope();
@@ -115,13 +116,13 @@ internal sealed class RealisticDocumentationTests
     }
 
     [Test]
-    public void TestSourceWrittenAsString()
+    public async Task TestSourceWrittenAsString()
     {
         using TestFolder Folder = new();
         string[] Arguments = CreateRealistic(Folder);
 
         using TestConsole Output = new();
-        int Code = Program.Run(Output, Arguments);
+        int Code = await Program.RunAsync(Output, Arguments).ConfigureAwait(false);
         string Text = Folder.ReadText(ContractFileName);
 
         using IDisposable Scope = Assert.EnterMultipleScope();
@@ -132,7 +133,7 @@ internal sealed class RealisticDocumentationTests
     }
 
     [Test]
-    public void TestInvalidPrecondition()
+    public async Task TestInvalidPrecondition()
     {
         const string Documentation = $"""<?xml version="1.0"?><doc><assembly><name>{Sample.AssemblyName}</name></assembly><members><member name="T:Ns.Holder"><summary>A holder.</summary></member><member name="M:Ns.Holder.Run(System.String)"><precondition exception="T:System.InvalidOperationException" condition="text is not null">Text is required.</precondition></member></members></doc>""";
         const string Error = "Invalid <precondition> exception 'T:System.InvalidOperationException' in 'Ns.Holder.Run(System.String)'.";
@@ -142,7 +143,7 @@ internal sealed class RealisticDocumentationTests
         string ContractPath = Folder.WriteText(Sample.ContractFileName, Sample.ValidEnvelope);
 
         using TestConsole Output = new();
-        int Code = Program.Run(Output, [DocumentationPath, ContractPath]);
+        int Code = await Program.RunAsync(Output, [DocumentationPath, ContractPath]).ConfigureAwait(false);
 
         using IDisposable Scope = Assert.EnterMultipleScope();
         Assert.That(Code, Is.EqualTo((int)ExitCode.ConversionError));
