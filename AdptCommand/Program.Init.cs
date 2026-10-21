@@ -111,5 +111,11 @@ internal partial class Program(IFileOperations files)
     /// </summary>
     [Option("-q|--quiet-errors", CommandOptionType.NoValue, Description = "Does not display error messages printed after the command line is parsed.")]
     public bool IsQuietErrors { get; init; }
+
+    /// <summary>
+    /// Gets a value indicating whether warning messages are not displayed. The default is <see langword="false"/>.
+    /// </summary>
+    [Option("-w|--quiet-warnings", CommandOptionType.NoValue, Description = "Does not display warning messages.")]
+    public bool IsQuietWarnings { get; init; }
     #endregion
 }

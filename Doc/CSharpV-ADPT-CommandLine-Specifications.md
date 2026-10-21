@@ -53,6 +53,7 @@ Optional arguments:
 + `--no-stats` (shortcut: `-n`): if set, disables the display of stats.
 + `--display-altered-methods` (shortcut: `-a`): if set, displays the namespace, class and method signature on the console for each method when its description is modified in the code contract file.
 + `--quiet-errors` (shortcut: `-q`): if set, messages printed to `stderr` are not displayed. This applies only to error messages printed after the command line is parsed. An invalid command line, such as one with an unknown option, is reported whether `--quiet-errors` is set or not.
++ `--quiet-warnings` (shortcut: `-w`): if set, messages with `LogLevel.Warning` are not displayed, whether `--verbose` is set or not. Messages of other levels, patterns, stats and altered methods are displayed as without this option.
 
 ## Displaying Messages
 
@@ -60,7 +61,7 @@ The library sends messages with a `LogLevel` defined in the `Microsoft.Extension
 
 Each message, whether sent by the library or by the application itself, is printed verbatim, without any prefix, followed by a new line.
 
-Messages with `LogLevel` less than `LogLevel.Error` are printed to the `stdout` channel. If `--verbose` is *not* used, only messages for which `LogLevel` is equal to or greater than `LogLevel.Information` are printed.
+Messages with `LogLevel` less than `LogLevel.Error` are printed to the `stdout` channel. If `--verbose` is *not* used, only messages for which `LogLevel` is equal to or greater than `LogLevel.Information` are printed. If `--quiet-warnings` is used, messages with `LogLevel.Warning` are not printed, whether `--verbose` is used or not.
 
 Messages with `LogLevel` equal to or greater than `LogLevel.Error` are printed to the `stderr` channel. Note: if `--quiet-errors` is used, and the command line is valid (see `--quiet-errors`), no error message is printed and the user must rely on the exit code to know if an error occurred.
 

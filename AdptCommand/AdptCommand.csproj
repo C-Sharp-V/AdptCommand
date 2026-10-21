@@ -10,15 +10,15 @@
 
         <AssemblyName>adpt</AssemblyName>
         <RootNamespace>CSharpV.Adpt.Command</RootNamespace>
-        <Version>2.3.0</Version>
+        <Version>2.4.0</Version>
         <Authors>David Le Bansais</Authors>
         <Company>C-Sharp-V</Company>
         <Product />
         <Title>C#V ADPT Command Line Tool</Title>
         <Description>The C#V Assembly Documentation Parser Tool.</Description>
         <Copyright>Copyright © 2026 David Le Bansais</Copyright>
-        <AssemblyVersion>2.3.0.8</AssemblyVersion>
-        <FileVersion>2.3.0.8</FileVersion>
+        <AssemblyVersion>2.4.0.9</AssemblyVersion>
+        <FileVersion>2.4.0.9</FileVersion>
         <RepositoryUrl>https://github.com/C-Sharp-V/AdptCommand</RepositoryUrl>
         <SuppressTfmSupportBuildWarnings>true</SuppressTfmSupportBuildWarnings>
 

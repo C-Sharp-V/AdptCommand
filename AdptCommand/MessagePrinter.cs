@@ -11,7 +11,8 @@ using Microsoft.Extensions.Logging;
 /// <param name="console">The console that receives the messages.</param>
 /// <param name="isVerbose">A value indicating whether messages of all levels are printed.</param>
 /// <param name="isQuietErrors">A value indicating whether error messages are not printed.</param>
-internal sealed class MessagePrinter(IConsole console, bool isVerbose, bool isQuietErrors)
+/// <param name="isQuietWarnings">A value indicating whether warning messages are not printed.</param>
+internal sealed class MessagePrinter(IConsole console, bool isVerbose, bool isQuietErrors, bool isQuietWarnings)
 {
     /// <summary>
     /// Prints a message, on <c>stderr</c> for errors and on <c>stdout</c> otherwise.
@@ -25,7 +26,7 @@ internal sealed class MessagePrinter(IConsole console, bool isVerbose, bool isQu
             if (!isQuietErrors)
                 console.Error.WriteLine(message);
         }
-        else if (isVerbose || level >= LogLevel.Information)
+        else if (IsPrintedOnOut(level))
         {
             console.Out.WriteLine(message);
         }
@@ -56,4 +57,9 @@ internal sealed class MessagePrinter(IConsole console, bool isVerbose, bool isQu
         if (exception.StackTrace is string StackTrace)
             Writer.WriteLine(StackTrace);
     }
+
+    private bool IsPrintedOnOut(LogLevel level)
+        => level == LogLevel.Warning
+            ? !isQuietWarnings
+            : isVerbose || level >= LogLevel.Information;
 }

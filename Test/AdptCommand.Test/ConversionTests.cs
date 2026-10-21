@@ -69,6 +69,8 @@ internal sealed class ConversionTests
     [TestCase("--verbose")]
     [TestCase("-q")]
     [TestCase("--quiet-errors")]
+    [TestCase("-w")]
+    [TestCase("--quiet-warnings")]
     public void TestOutputUnchangedByOption(string option)
     {
         using TestFolder Folder = new();

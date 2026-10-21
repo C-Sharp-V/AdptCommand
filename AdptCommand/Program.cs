@@ -17,7 +17,7 @@ internal partial class Program
     /// <returns>The exit code: zero if no error occurred; otherwise, the code of the error.</returns>
     internal int OnExecute(IConsole console)
     {
-        MessagePrinter Printer = new(console, IsVerbose, IsQuietErrors);
+        MessagePrinter Printer = new(console, IsVerbose, IsQuietErrors, IsQuietWarnings);
         return (int)Execute(Printer);
     }
 
