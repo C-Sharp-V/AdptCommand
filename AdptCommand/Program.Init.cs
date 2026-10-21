@@ -109,7 +109,7 @@ internal partial class Program(IFileOperations files)
     /// <summary>
     /// Gets a value indicating whether error messages are not displayed. The default is <see langword="false"/>.
     /// </summary>
-    [Option("-q|--quiet-errors", CommandOptionType.NoValue, Description = "Does not display error messages printed after the command line is parsed.")]
+    [Option("-q|--quiet-errors", CommandOptionType.NoValue, Description = "Does not display error messages.")]
     public bool IsQuietErrors { get; init; }
 
     /// <summary>
