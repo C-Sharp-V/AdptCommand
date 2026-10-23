@@ -187,20 +187,9 @@ A future version of the application that changes the file format will use a diff
 
 The library converts an exception to a precondition only if its description matches a known pattern, from the pattern list given in `ConverterOptions.Patterns`. The application provides this list, either the default list or a list read from the file given with `--patterns`. Both are pattern files, in the format specified in the [Pattern File Format][adpt-core-spec-pattern-file] section of the library specification, and are loaded in the same way.
 
-The default list is an embedded resource of the application, the file `DefaultPatterns.json`, with format version `1.0`. Its entries are the following, in this order and in canonical form:
+The default list is the file `AdptCommand/DefaultPatterns.json` of the source code, with format version `1.0`, embedded as a resource of the application. Its entries are written in canonical form. They are not listed in this document: the file is the reference.
 
-| Pattern | Condition |
-| ------- | --------- |
-| `<paramref name="\|P1\|"/> is null.` | `\|P1\| is not null` |
-| `<paramref name="\|R\|"/> is null.` | `\|R\| is not null` |
-| `<paramref name="\|P1\|"/> was outside the bounds of <paramref name="\|P2\|"/>, or <paramref name="\|P3\|"/> was negative, or the range specified by the combination of <paramref name="\|P1\|"/> and <paramref name="\|P3\|"/> exceed the length of <paramref name="\|P2\|"/>.` | `\|P1\| >= 0 && \|P3\| >= 0 && \|P1\| + \|P3\| <= \|P2\|.Length` |
-| `<paramref name="\|P1\|"/> is outside the bounds of <paramref name="\|P2\|"/>. -or- <paramref name="\|P3\|"/> is negative. -or- The range specified by the combination of <paramref name="\|P1\|"/> and <paramref name="\|P3\|"/> exceeds the length of <paramref name="\|P2\|"/>.` | `\|P1\| >= 0 && \|P3\| >= 0 && \|P1\| + \|P3\| <= \|P2\|.Length` |
-| `The sum of <paramref name="\|P1\|"/> and <paramref name="\|P2\|"/> is larger than the <paramref name="\|P3\|"/> length.` | `\|P1\| + \|P2\| <= \|P3\|.Length` |
-| `<paramref name="\|P1\|"/> or <paramref name="\|P2\|"/> is negative.` | `\|P1\| >= 0 && \|P2\| >= 0` |
-| `<paramref name="\|P1\|"/> is negative or zero.` | `\|P1\| > 0` |
-| `<paramref name="\|P1\|"/> is negative, or is greater than the length of <paramref name="\|P2\|"/>.` | `\|P1\| >= 0 && \|P1\| <= \|P2\|.Length` |
-
-These are the known patterns of version 3.0 of the library, renumbered in canonical form: with the default list, every exception converted by the previous version of the application is converted to the same condition. Since a user file has the same format, the default list can be improved in a future version of the application, from the source code or from a file provided by a user.
+The default list includes the known patterns of version 3.0 of the library, renumbered in canonical form: with the default list, every exception converted by the previous version of the application is converted to the same condition. The other entries are frequent patterns of the documentation of the .NET runtime. Since a user file has the same format, the default list can be improved in a future version of the application, from the source code or from a file provided by a user.
 
 If `--patterns` is set, the list is loaded from that file, and the default list is not loaded:
 + The file is opened with read, shared access, its content is read in full, and the file is closed. If an error occurred opening or reading the file, the error `Unable to open file '{0}'.`, where `{0}` is the path given with `--patterns`, is reported and the application exits with code `PatternFileError`.
