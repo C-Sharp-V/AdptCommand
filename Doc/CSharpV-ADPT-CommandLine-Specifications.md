@@ -6,7 +6,7 @@ This is the specification document for the command line application that is part
 
 This section is informative only. It provides some context.
 
-The command line application is a console application for Windows, and contains the minimum code that is necessary to let a user execute operations with the ADPT in a shell, or from other programs, using the ADPT library. That is, the command line tool is just an interface to the library.
+The command line application is a console application for Windows x64, distributed as a dotnet tool, and contains the minimum code that is necessary to let a user execute operations with the ADPT in a shell, or from other programs, using the ADPT library. That is, the command line tool is just an interface to the library.
 
 ## Architecture
 
@@ -14,13 +14,32 @@ The command line application uses the `McMaster.Extensions.CommandLineUtils` pac
 
 It also imports the ADPT library as a package, and once the arguments have been decoded, calls the library to perform the requested operations.
 
-The application comes as a set of files with no installer. It can handle only one documentation file at a time, and performs each operation sequentially: it never makes concurrent calls to the library.
+The application is distributed as a dotnet tool, see the [Packaging](#packaging) section. It can handle only one documentation file at a time, and performs each operation sequentially: it never makes concurrent calls to the library.
 
 All classes representing objects manipulated by the ADPT are imported from the data model package, specified in [this document][data-model-spec].
 
 The application uses version 4.0 of the library, whose API can be found in [the ADPT core library specification][adpt-core-spec]. In this version, the library has no built-in list of known patterns: the application provides one, see the [Pattern List](#pattern-list) section. Patterns are also independent of the position of the parameters in the method, and the messages sent by `PrintPatternsAsync` print them in canonical form: the same sentence written for different parameters is printed and counted as a single pattern.
 
 The `Converter` instance (from the library) used to perform the conversion is an `IDisposable` object and must be disposed before the application exits.
+
+### Packaging
+
+The application is packaged as a dotnet tool, with `dotnet pack`, in two variants:
+
+| Variant | Package ID | Built from | Command name |
+| ------- | ---------- | ---------- | ------------ |
+| Release | `C-Sharp-V.AdptCommand` | the `Release\|x64` configuration | `adpt` |
+| Debug | `C-Sharp-V.AdptCommand-Debug` | the `Debug\|x64` configuration | `adpt-debug` |
+
+Both variants are RID-specific tools for `win-x64` only: installing them on another platform fails, with a message from the .NET SDK that the platform is not supported. Each variant is therefore made of two packages, which are published together:
++ The package with the ID given above, which only declares the command name and the package to use for each supported platform.
++ The package for `win-x64`, whose ID is the ID given above followed by `.win-x64`, such as `C-Sharp-V.AdptCommand.win-x64`. It contains the application and the assemblies it uses: those of the release variants of the ADPT library and data model packages for the release variant, and those of their debug variants for the debug variant.
+
+The release variant embeds the debugging information in the assembly of the application, so that the stack traces printed for an exception during the conversion (see the [Calling The Library](#calling-the-library) section) include file names and line numbers for the methods of the application. The debug variant includes the debugging information files of the application and of the ADPT library and data model assemblies, and its stack traces include file names and line numbers for the methods of all of them.
+
+A variant is installed either as a global tool, with `dotnet tool install --global <package ID>`, or as a local tool of a directory tree, with `dotnet tool install <package ID>` in a directory that has a tool manifest (created with `dotnet new tool-manifest`). The release variant is then started with `adpt <arguments>` as a global tool, or `dotnet adpt <arguments>` as a local tool. The debug variant is started the same way, with `adpt-debug` instead of `adpt`. Since their command names differ, both variants can be installed side by side, globally or in the same tool manifest.
+
+The arguments and options are the same in both variants, and are specified in the [Command Line Options](#command-line-options) section.
 
 ## Exit Codes
 
@@ -126,6 +145,8 @@ The application works as follows:
 ### Help
 
 The `--help` command line option displays help using the default behavior from the `McMaster.Extensions.CommandLineUtils` package.
+
+The command name shown in the help is the command name of the variant, see the [Packaging](#packaging) section: `adpt` for the release variant, and `adpt-debug` for the debug variant.
 
 ### Assembly Version
 

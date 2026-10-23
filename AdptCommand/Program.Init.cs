@@ -9,10 +9,19 @@ using McMaster.Extensions.CommandLineUtils;
 /// The ADPT command line application.
 /// </summary>
 /// <param name="files">The operations of the application on files.</param>
-[Command(Name = "adpt", Description = "Converts a documentation file to a code contract file, or merges it into an existing one to update method preconditions and postconditions.")]
+[Command(Name = CommandName, Description = "Converts a documentation file to a code contract file, or merges it into an existing one to update method preconditions and postconditions.")]
 [HelpOption]
 internal partial class Program(IFileOperations files)
 {
+    /// <summary>
+    /// The name of the command, as installed by the tool package of this configuration.
+    /// </summary>
+#if DEBUG
+    internal const string CommandName = "adpt-debug";
+#else
+    internal const string CommandName = "adpt";
+#endif
+
     #region Init
     /// <summary>
     /// Program entry point.

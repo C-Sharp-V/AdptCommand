@@ -20,6 +20,24 @@ internal sealed class CommandLineTests
         Assert.That(Output.ErrorText, Is.Empty);
     }
 
+    // The command name is that of the tool package built from the same configuration.
+    [Test]
+    public async Task TestHelpCommandName()
+    {
+#if DEBUG
+        const string ExpectedName = "adpt-debug";
+#else
+        const string ExpectedName = "adpt";
+#endif
+
+        using TestConsole Output = new();
+        int Code = await Program.RunAsync(Output, ["--help"]).ConfigureAwait(false);
+
+        using IDisposable Scope = Assert.EnterMultipleScope();
+        Assert.That(Code, Is.EqualTo((int)ExitCode.Success));
+        Assert.That(Output.OutLines, Has.Member($"Usage: {ExpectedName} [options] <documentation> <contract>"));
+    }
+
     [Test]
     public async Task TestNoArgument()
     {
