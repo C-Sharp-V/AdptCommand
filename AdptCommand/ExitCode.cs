@@ -54,4 +54,9 @@ internal enum ExitCode
     /// The user pressed Ctrl+C.
     /// </summary>
     Canceled = -8,
+
+    /// <summary>
+    /// The pattern list could not be loaded: the pattern file could not be read, is not a valid pattern file, or contains invalid entries.
+    /// </summary>
+    PatternFileError = -9,
 }

@@ -119,5 +119,11 @@ internal partial class Program(IFileOperations files)
     /// </summary>
     [Option("-w|--quiet-warnings", CommandOptionType.NoValue, Description = "Does not display warning messages.")]
     public bool IsQuietWarnings { get; init; }
+
+    /// <summary>
+    /// Gets the path to the pattern file that replaces the default pattern list. The default is <see langword="null"/>, to use the default list.
+    /// </summary>
+    [Option("--patterns <path>", CommandOptionType.SingleValue, Description = "The path to a pattern file that replaces the default list of patterns.")]
+    public string? PatternsPath { get; init; }
     #endregion
 }

@@ -10,15 +10,15 @@
 
         <AssemblyName>adpt</AssemblyName>
         <RootNamespace>CSharpV.Adpt.Command</RootNamespace>
-        <Version>3.0.0</Version>
+        <Version>4.0.0</Version>
         <Authors>David Le Bansais</Authors>
         <Company>C-Sharp-V</Company>
         <Product />
         <Title>C#V ADPT Command Line Tool</Title>
         <Description>The C#V Assembly Documentation Parser Tool.</Description>
         <Copyright>Copyright © 2026 David Le Bansais</Copyright>
-        <AssemblyVersion>3.0.0.10</AssemblyVersion>
-        <FileVersion>3.0.0.10</FileVersion>
+        <AssemblyVersion>4.0.0.11</AssemblyVersion>
+        <FileVersion>4.0.0.11</FileVersion>
         <RepositoryUrl>https://github.com/C-Sharp-V/AdptCommand</RepositoryUrl>
         <SuppressTfmSupportBuildWarnings>true</SuppressTfmSupportBuildWarnings>
 
@@ -44,6 +44,10 @@
     
     <ItemGroup>
         <InternalsVisibleTo Include="AdptCommand.Test" />
+    </ItemGroup>
+
+    <ItemGroup>
+        <EmbeddedResource Include="DefaultPatterns.json" LogicalName="DefaultPatterns.json" />
     </ItemGroup>
     
     <ItemGroup>
@@ -76,8 +80,8 @@
     </ItemGroup>
 
     <ItemGroup>
-        <PackageReference Include="C-Sharp-V.AdptCore-Debug" Version="3.0.0" Condition="'$(Configuration)|$(Platform)'=='Debug|x64' And '$(SolutionDir)'!=''" />
-        <PackageReference Include="C-Sharp-V.AdptCore" Version="3.0.0" Condition="'$(Configuration)|$(Platform)'!='Debug|x64' And '$(SolutionDir)'!=''" />
+        <PackageReference Include="C-Sharp-V.AdptCore-Debug" Version="4.0.0" Condition="'$(Configuration)|$(Platform)'=='Debug|x64' And '$(SolutionDir)'!=''" />
+        <PackageReference Include="C-Sharp-V.AdptCore" Version="4.0.0" Condition="'$(Configuration)|$(Platform)'!='Debug|x64' And '$(SolutionDir)'!=''" />
     </ItemGroup>
 
     <!-- The condition on SolutionDir.EndsWidth protects from stryker tests that are run in the project folder, not the solution folder. -->

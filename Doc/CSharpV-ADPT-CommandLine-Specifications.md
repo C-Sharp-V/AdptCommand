@@ -18,7 +18,7 @@ The application comes as a set of files with no installer. It can handle only on
 
 All classes representing objects manipulated by the ADPT are imported from the data model package, specified in [this document][data-model-spec].
 
-The application uses version 3.0 of the library, whose API can be found in [the ADPT core library specification][adpt-core-spec].
+The application uses version 4.0 of the library, whose API can be found in [the ADPT core library specification][adpt-core-spec]. In this version, the library has no built-in list of known patterns: the application provides one, see the [Pattern List](#pattern-list) section. Patterns are also independent of the position of the parameters in the method, and the messages sent by `PrintPatternsAsync` print them in canonical form: the same sentence written for different parameters is printed and counted as a single pattern.
 
 The `Converter` instance (from the library) used to perform the conversion is an `IDisposable` object and must be disposed before the application exits.
 
@@ -37,6 +37,7 @@ The exit code is non-zero if an error occurred, as specified in the table below.
 | `WriteContractError` | -6 | An error occurred writing the code contract after a successful conversion. |
 | `InvalidContractFormat` | -7 | The code contract file does not follow the [code contract file format](#code-contract-file-format), or its format version is not supported. |
 | `Canceled` | -8 | The user pressed Ctrl+C, see the [Cancellation](#cancellation) section. |
+| `PatternFileError` | -9 | The pattern list could not be loaded: the pattern file given with `--patterns` could not be read, is not a valid pattern file, or contains invalid entries, see the [Pattern List](#pattern-list) section. |
 
 If no error occurred, the exit code is zero.
 
@@ -55,6 +56,7 @@ Optional arguments:
 + `--display-altered-methods` (shortcut: `-a`): if set, displays the namespace, class and method signature on the console for each method when its description is modified in the code contract file.
 + `--quiet-errors` (shortcut: `-q`): if set, messages printed to `stderr` are not displayed. This applies only to error messages printed after the command line is parsed. An invalid command line, such as one with an unknown option, is reported whether `--quiet-errors` is set or not.
 + `--quiet-warnings` (shortcut: `-w`): if set, messages with `LogLevel.Warning` are not displayed, whether `--verbose` is set or not. Messages of other levels, patterns, stats and altered methods are displayed as without this option.
++ `--patterns <path>` (no shortcut): the path to a pattern file. If set, the pattern list read from this file replaces the default list, see the [Pattern List](#pattern-list) section.
 
 ## Displaying Messages
 
@@ -70,6 +72,7 @@ Messages with `LogLevel` equal to or greater than `LogLevel.Error` are printed t
 
 The application works as follows:
 
++ The pattern list is loaded, as specified in the [Pattern List](#pattern-list) section. This is done first, so that an invalid pattern file does not leave a new code contract file behind.
 + Files are checked.
   * The application checks for the existence of the documentation file. If it doesn't exist, the error `File '{0}' does not exist.`, where `{0}` is the file path, is reported on the console and the application exits with code `NoDocumentationFile`.
   * The application checks for the existence of the code contract file. If it doesn't exist, the application attempts to create an empty file on that path. If the file cannot be created the error `Unable to create file '{0}'.`, where `{0}` is the file path, is reported on the console and the application exits with code `CannotCreateContractFile`. If the file can be created, the application fills it:
@@ -92,6 +95,8 @@ The application works as follows:
     - `Version`: the assembly version, obtained either when the code contract file was created or when streams were opened.
     - `DisplayAlteredMethods`: `true` if `--display-altered-methods` is specified, `false` otherwise.
     - `JsonOptions`: `null`, to use the default options.
+    - `Patterns`: the pattern list loaded in the first step.
+    - `Culture` is not set: the application uses the default value, the current culture.
 + The application calls the `ConvertAsync` method, passing the cancellation token (see the [Cancellation](#cancellation) section), and awaits the returned task. If the method throws `OperationCanceledException`, or an exception derived from it, and cancellation was requested, the conversion is canceled as specified in the [Cancellation](#cancellation) section. Otherwise, the conversion fails if the method returns `false` or throws an exception. Exceptions are caught and reported as follows:
   * If `--verbose` is specified, both the exception message and the stack trace are printed on `stdout`.
   * Otherwise if `--quiet-errors` is *not* specified, they are printed on `stderr`.
@@ -133,15 +138,16 @@ When the application tries to obtain the version number of the assembly associat
 ### Cancellation
 
 The user can cancel the operation by pressing Ctrl+C:
-+ The first Ctrl+C does not terminate the process. It requests cancellation of the cancellation token that the application passes to `ConvertAsync`, `PrintPatternsAsync` and `PrintStatsAsync`, and the application then exits as described below.
++ The first Ctrl+C does not terminate the process. It requests cancellation of the cancellation token that the application passes to `PatternFile.LoadAsync`, `ConvertAsync`, `PrintPatternsAsync` and `PrintStatsAsync`, and the application then exits as described below.
 + A second Ctrl+C is not intercepted: it terminates the process immediately, as it would without this feature. Ctrl+Break is not intercepted either.
 + Only the library methods observe the cancellation. The other steps, such as checking files, opening streams and writing the code contract file, are not interrupted and complete as specified in the [Calling The Library](#calling-the-library) section.
 
 When one of the library methods throws `OperationCanceledException`, or an exception derived from it, and cancellation was requested:
 + The error `Operation canceled.` is reported. The exception message and stack trace are not printed.
++ If the method is `PatternFile.LoadAsync`, the pattern file, if any, has already been closed, and no other file has been opened or created.
 + If the method is `ConvertAsync`, the application closes the documentation file stream and disposes of the code contract memory stream, and the code contract file is not modified.
 + If the method is `PrintPatternsAsync` or `PrintStatsAsync`, the code contract file has already been updated, and the remaining steps that print patterns or stats are skipped.
-+ The `Converter` instance is disposed.
++ The `Converter` instance, if it was created, is disposed.
 + The application exits with code `Canceled`.
 
 An `OperationCanceledException` thrown while cancellation was not requested is handled like any other exception.
@@ -177,6 +183,34 @@ When writing an envelope:
 
 A future version of the application that changes the file format will use a different format version, and specify which previous versions it accepts.
 
+### Pattern List
+
+The library converts an exception to a precondition only if its description matches a known pattern, from the pattern list given in `ConverterOptions.Patterns`. The application provides this list, either the default list or a list read from the file given with `--patterns`. Both are pattern files, in the format specified in the [Pattern File Format][adpt-core-spec-pattern-file] section of the library specification, and are loaded in the same way.
+
+The default list is an embedded resource of the application, the file `DefaultPatterns.json`, with format version `1.0`. Its entries are the following, in this order and in canonical form:
+
+| Pattern | Condition |
+| ------- | --------- |
+| `<paramref name="\|P1\|"/> is null.` | `\|P1\| is not null` |
+| `<paramref name="\|R\|"/> is null.` | `\|R\| is not null` |
+| `<paramref name="\|P1\|"/> was outside the bounds of <paramref name="\|P2\|"/>, or <paramref name="\|P3\|"/> was negative, or the range specified by the combination of <paramref name="\|P1\|"/> and <paramref name="\|P3\|"/> exceed the length of <paramref name="\|P2\|"/>.` | `\|P1\| >= 0 && \|P3\| >= 0 && \|P1\| + \|P3\| <= \|P2\|.Length` |
+| `<paramref name="\|P1\|"/> is outside the bounds of <paramref name="\|P2\|"/>. -or- <paramref name="\|P3\|"/> is negative. -or- The range specified by the combination of <paramref name="\|P1\|"/> and <paramref name="\|P3\|"/> exceeds the length of <paramref name="\|P2\|"/>.` | `\|P1\| >= 0 && \|P3\| >= 0 && \|P1\| + \|P3\| <= \|P2\|.Length` |
+| `The sum of <paramref name="\|P1\|"/> and <paramref name="\|P2\|"/> is larger than the <paramref name="\|P3\|"/> length.` | `\|P1\| + \|P2\| <= \|P3\|.Length` |
+| `<paramref name="\|P1\|"/> or <paramref name="\|P2\|"/> is negative.` | `\|P1\| >= 0 && \|P2\| >= 0` |
+| `<paramref name="\|P1\|"/> is negative or zero.` | `\|P1\| > 0` |
+| `<paramref name="\|P1\|"/> is negative, or is greater than the length of <paramref name="\|P2\|"/>.` | `\|P1\| >= 0 && \|P1\| <= \|P2\|.Length` |
+
+These are the known patterns of version 3.0 of the library, renumbered in canonical form: with the default list, every exception converted by the previous version of the application is converted to the same condition. Since a user file has the same format, the default list can be improved in a future version of the application, from the source code or from a file provided by a user.
+
+If `--patterns` is set, the list is loaded from that file, and the default list is not loaded:
++ The file is opened with read, shared access, its content is read in full, and the file is closed. If an error occurred opening or reading the file, the error `Unable to open file '{0}'.`, where `{0}` is the path given with `--patterns`, is reported and the application exits with code `PatternFileError`.
++ The application copies the content to a memory stream, calls `PatternFile.LoadAsync` with this stream and the cancellation token (see the [Cancellation](#cancellation) section), and awaits the returned task. If cancellation was requested and the method throws `OperationCanceledException`, or an exception derived from it, the operation is canceled as specified in the [Cancellation](#cancellation) section. If the method throws `JsonException`, the error `File '{0}' is not a valid pattern file: {1}`, where `{0}` is the path and `{1}` is the exception message, is reported and the application exits with code `PatternFileError`.
++ The application calls `PatternList.TryCreate` with the loaded content and a callback that reports each problem, verbatim, as an error. If the method returns `false`, the error `File '{0}' contains invalid patterns.`, where `{0}` is the path, is reported after the problems, and the application exits with code `PatternFileError`.
+
+Otherwise, the default list is loaded from the embedded resource, with the same two calls. Since the resource is part of the application, it always exists and has no problem, which a test checks: loading it never fails, except when canceled.
+
+The loaded `PatternList` object is given to the converter in `ConverterOptions.Patterns`.
+
 ## Features that may be considered in the future
 
 If developers have room to make some design choices, they can use this section as a guideline. Features described below are not to be available in the current version of the ADPT command line application.
@@ -193,3 +227,4 @@ In multi-file mode the loop to process files could launch several threads to per
 
 [data-model-spec]: https://github.com/C-Sharp-V/DataModel/blob/master/Doc/DataModel-Specification.md
 [adpt-core-spec]: https://github.com/C-Sharp-V/AdptCore/blob/master/Doc/ADPT-CoreLibrary-Specifications.md
+[adpt-core-spec-pattern-file]: https://github.com/C-Sharp-V/AdptCore/blob/master/Doc/ADPT-CoreLibrary-Specifications.md#pattern-file-format

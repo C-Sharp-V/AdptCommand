@@ -12,7 +12,7 @@ internal sealed class CancellationTests
     private const string ContractFileName = "Sample.Text.json";
     private const string CanceledError = "Operation canceled.";
     private const string FirstAlteredMethod = "Sample.Text.TextBuffer.#ctor(System.String).";
-    private const string FirstPattern = """Pattern '<paramref name="|P1|"/> is null.' found 9 time(s).""";
+    private const string FirstPattern = """Pattern '<paramref name="|P1|"/> is null.' found 12 time(s).""";
     private const string FirstStat = "Number of methods: 17.";
 
     [Test]
@@ -34,7 +34,7 @@ internal sealed class CancellationTests
     }
 
     [Test]
-    public async Task TestCanceledBeforeConversionNewContract()
+    public async Task TestCanceledWhileLoadingPatternsNewContract()
     {
         using TestFolder Folder = new();
         string DocumentationPath = Folder.WriteText(Sample.DocumentationFileName, Sample.ValidDocumentation);
@@ -47,7 +47,7 @@ internal sealed class CancellationTests
         Assert.That(Code, Is.EqualTo((int)ExitCode.Canceled));
         Assert.That(Output.InterceptionList, Is.EqualTo([true]));
         Assert.That(Output.ErrorLines, Is.EqualTo([CanceledError]));
-        Assert.That(Sample.ReadContract(Folder.ReadText(Sample.ContractFileName)).Hash, Is.Empty);
+        Assert.That(Folder.GetFileNames(), Is.EqualTo([Sample.DocumentationFileName]));
     }
 
     [Test]

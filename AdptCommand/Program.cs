@@ -26,18 +26,14 @@ internal partial class Program
 
     private async Task<ExitCode> ExecuteAsync(MessagePrinter printer, CancellationToken cancellationToken)
     {
-        if (!files.Exists(DocumentationPath))
-        {
-            printer.PrintError($"File '{DocumentationPath}' does not exist.");
-            return ExitCode.NoDocumentationFile;
-        }
-
-        if (!files.Exists(ContractPath) && !TryCreateContractFile(printer, out ExitCode CreationCode))
-            return CreationCode;
-
         try
         {
-            return await ConvertAndUpdateAsync(printer, cancellationToken).ConfigureAwait(false);
+            // The pattern list is loaded first, so that an invalid pattern file does not leave a new code contract file behind.
+            PatternList? Patterns = await LoadPatternsAsync(printer, cancellationToken).ConfigureAwait(false);
+
+            return Patterns is null
+                ? ExitCode.PatternFileError
+                : await CheckFilesAndConvertAsync(printer, Patterns, cancellationToken).ConfigureAwait(false);
         }
         catch (OperationCanceledException args) when (IsCancellation(args, cancellationToken))
         {
@@ -46,8 +42,21 @@ internal partial class Program
         }
     }
 
+    private async Task<ExitCode> CheckFilesAndConvertAsync(MessagePrinter printer, PatternList patterns, CancellationToken cancellationToken)
+    {
+        if (!files.Exists(DocumentationPath))
+        {
+            printer.PrintError($"File '{DocumentationPath}' does not exist.");
+            return ExitCode.NoDocumentationFile;
+        }
+
+        return files.Exists(ContractPath) || TryCreateContractFile(printer, out ExitCode CreationCode)
+            ? await ConvertAndUpdateAsync(printer, patterns, cancellationToken).ConfigureAwait(false)
+            : CreationCode;
+    }
+
     // Both files are read in full, then closed, before the conversion.
-    private async Task<ExitCode> ConvertAndUpdateAsync(MessagePrinter printer, CancellationToken cancellationToken)
+    private async Task<ExitCode> ConvertAndUpdateAsync(MessagePrinter printer, PatternList patterns, CancellationToken cancellationToken)
     {
         if (!TryReadFile(printer, DocumentationPath, out byte[] DocumentationContent) ||
             !TryReadFile(printer, ContractPath, out byte[] ContractContent))
@@ -59,7 +68,7 @@ internal partial class Program
             return FormatCode;
 
         string Version = AssemblyVersionReader.Read(DocumentationPath);
-        ConverterOptions Options = new() { Version = Version, DisplayAlteredMethods = IsDisplayAlteredMethods };
+        ConverterOptions Options = new() { Version = Version, DisplayAlteredMethods = IsDisplayAlteredMethods, Patterns = patterns };
 
         using MemoryStream DocumentationStream = new(DocumentationContent);
         using MemoryStream ContractStream = new(ContractBytes);

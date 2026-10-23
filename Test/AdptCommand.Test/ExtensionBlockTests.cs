@@ -29,7 +29,7 @@ internal sealed class ExtensionBlockTests
     [
         """Pattern '<paramref name="|P1|"/> is null.' found 5 time(s).""",
         """Pattern '<paramref name="|R|"/> is null.' found 2 time(s).""",
-        """Pattern '<paramref name="|P2|"/> is negative, or is greater than the length of <paramref name="|P1|"/>.' found 1 time(s).""",
+        """Pattern '<paramref name="|P1|"/> is negative, or is greater than the length of <paramref name="|P2|"/>.' found 1 time(s).""",
         """Pattern '<paramref name="|P1|"/> is negative or zero.' found 1 time(s).""",
     ];
 
