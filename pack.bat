@@ -1,6 +1,6 @@
 @echo off
 rem Packs the application as a dotnet tool: the release variant in the nuget folder, and the debug variant in the nuget-debug folder.
-rem Each variant is made of two packages, the top-level package and the win-x64 package, and the previous ones are deleted first.
+rem Each variant is made of the top-level package and one package for each supported runtime identifier, and the previous ones are deleted first.
 setlocal
 
 set "PROJECT=%~dp0AdptCommand\AdptCommand.csproj"

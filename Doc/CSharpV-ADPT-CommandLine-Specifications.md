@@ -6,7 +6,7 @@ This is the specification document for the command line application that is part
 
 This section is informative only. It provides some context.
 
-The command line application is a console application for Windows x64, distributed as a dotnet tool, and contains the minimum code that is necessary to let a user execute operations with the ADPT in a shell, or from other programs, using the ADPT library. That is, the command line tool is just an interface to the library.
+The command line application is a console application for the x64 platforms supported by .NET 10 (Windows, Linux and macOS), distributed as a dotnet tool, and contains the minimum code that is necessary to let a user execute operations with the ADPT in a shell, or from other programs, using the ADPT library. That is, the command line tool is just an interface to the library.
 
 ## Architecture
 
@@ -31,9 +31,9 @@ The application is packaged as a dotnet tool, with `dotnet pack`, in two variant
 | Release | `C-Sharp-V.AdptCommand` | the `Release\|x64` configuration | `adpt` |
 | Debug | `C-Sharp-V.AdptCommand-Debug` | the `Debug\|x64` configuration | `adpt-debug` |
 
-Both variants are RID-specific tools for `win-x64` only: installing them on another platform fails, with a message from the .NET SDK that the platform is not supported. Each variant is therefore made of two packages, which are published together:
+Both variants are RID-specific tools for the x64 runtime identifiers supported by .NET 10: `win-x64`, `linux-x64`, `linux-musl-x64` and `osx-x64`. The ADPT library and data model assemblies are built for x64 only, so the arm64 runtime identifiers are not supported. Installing the tool on another platform, such as `linux-arm64`, fails, with a message from the .NET SDK that the platform is not supported. Each variant is therefore made of five packages, which are published together:
 + The package with the ID given above, which only declares the command name and the package to use for each supported platform.
-+ The package for `win-x64`, whose ID is the ID given above followed by `.win-x64`, such as `C-Sharp-V.AdptCommand.win-x64`. It contains the application and the assemblies it uses: those of the release variants of the ADPT library and data model packages for the release variant, and those of their debug variants for the debug variant.
++ One package for each runtime identifier, whose ID is the ID given above followed by a dot and the runtime identifier, such as `C-Sharp-V.AdptCommand.win-x64` or `C-Sharp-V.AdptCommand.linux-x64`. Each one contains the application and the assemblies it uses: those of the release variants of the ADPT library and data model packages for the release variant, and those of their debug variants for the debug variant.
 
 The release variant embeds the debugging information in the assembly of the application, so that the stack traces printed for an exception during the conversion (see the [Calling The Library](#calling-the-library) section) include file names and line numbers for the methods of the application. The debug variant includes the debugging information files of the application and of the ADPT library and data model assemblies, and its stack traces include file names and line numbers for the methods of all of them.
 
@@ -151,7 +151,7 @@ The command name shown in the help is the command name of the variant, see the [
 ### Assembly Version
 
 When the application tries to obtain the version number of the assembly associated with the documentation file, it does so as follows:
-+ The application looks for the assembly corresponding to the documentation file in the same directory. This is the file with the same name but with the `.dll` extension.
++ The application looks for the assembly corresponding to the documentation file in the same directory. This is the file with the same name but with the `.dll` extension. On platforms where file names are case-sensitive, such as Linux, the assembly is found only if its name has the same case as the name of the documentation file, and its extension is `.dll` in lowercase.
 + It uses the `AssemblyName.GetAssemblyName` method on that file, and gets the `Version` member of the result.
 + The version is converted to a string, using `Version.ToString()`.
 + If any error occurs, or the version is `null`, the returned version is the empty string.
