@@ -135,8 +135,8 @@ internal sealed class RealisticDocumentationTests
     [Test]
     public async Task TestInvalidPrecondition()
     {
-        const string Documentation = $"""<?xml version="1.0"?><doc><assembly><name>{Sample.AssemblyName}</name></assembly><members><member name="T:Ns.Holder"><summary>A holder.</summary></member><member name="M:Ns.Holder.Run(System.String)"><precondition exception="T:System.InvalidOperationException" condition="text is not null">Text is required.</precondition></member></members></doc>""";
-        const string Error = "Invalid <precondition> exception 'T:System.InvalidOperationException' in 'Ns.Holder.Run(System.String)'.";
+        const string Documentation = $"""<?xml version="1.0"?><doc><assembly><name>{Sample.AssemblyName}</name></assembly><members><member name="T:Ns.Holder"><summary>A holder.</summary></member><member name="M:Ns.Holder.Run(System.String)"><precondition cref="T:System.InvalidOperationException" condition="text is not null">Text is required.</precondition></member></members></doc>""";
+        const string Error = "Invalid <precondition> cref 'T:System.InvalidOperationException' in 'Ns.Holder.Run(System.String)'.";
 
         using TestFolder Folder = new();
         string DocumentationPath = Folder.WriteText(Sample.DocumentationFileName, Documentation);

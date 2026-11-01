@@ -48,15 +48,15 @@ The exit code is non-zero if an error occurred, as specified in the table below.
 | Name | Code | Reason |
 | ---- | ---- | ------ |
 | `InvalidCommandLine` | 1 | Errors reported by the `McMaster.Extensions.CommandLineUtils` package. |
-| `NoDocumentationFile` | -1 | The documentation file doesn't exist. |
-| `CannotCreateContractFile` | -2 | The code contract file doesn't exist and cannot be created. |
-| `ContractInitFailed` | -3 | The code contract file was created but its default content could not be written. |
-| `FileOpenError` | -4 | Either the documentation file or the code contract file could not be opened, or the code contract file could not be read. |
-| `ConversionError` | -5 | An error occurred in the library during the conversion process. This includes errors reading the input streams. |
-| `WriteContractError` | -6 | An error occurred writing the code contract after a successful conversion. |
-| `InvalidContractFormat` | -7 | The code contract file does not follow the [code contract file format](#code-contract-file-format), or its format version is not supported. |
-| `Canceled` | -8 | The user pressed Ctrl+C, see the [Cancellation](#cancellation) section. |
-| `PatternFileError` | -9 | The pattern list could not be loaded: the pattern file given with `--patterns` could not be read, is not a valid pattern file, or contains invalid entries, see the [Pattern List](#pattern-list) section. |
+| `NoDocumentationFile` | 2 | The documentation file doesn't exist. |
+| `CannotCreateContractFile` | 3 | The code contract file doesn't exist and cannot be created. |
+| `ContractInitFailed` | 4 | The code contract file was created but its default content could not be written. |
+| `FileOpenError` | 5 | Either the documentation file or the code contract file could not be opened, or the code contract file could not be read. |
+| `ConversionError` | 6 | An error occurred in the library during the conversion process. This includes errors reading the input streams. |
+| `WriteContractError` | 7 | An error occurred writing the code contract after a successful conversion. |
+| `InvalidContractFormat` | 8 | The code contract file does not follow the [code contract file format](#code-contract-file-format), or its format version is not supported. |
+| `Canceled` | 9 | The user pressed Ctrl+C, see the [Cancellation](#cancellation) section. |
+| `PatternFileError` | 10 | The pattern list could not be loaded: the pattern file given with `--patterns` could not be read, is not a valid pattern file, or contains invalid entries, see the [Pattern List](#pattern-list) section. |
 
 If no error occurred, the exit code is zero.
 

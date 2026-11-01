@@ -18,45 +18,45 @@ internal enum ExitCode
     /// <summary>
     /// The documentation file doesn't exist.
     /// </summary>
-    NoDocumentationFile = -1,
+    NoDocumentationFile = 2,
 
     /// <summary>
     /// The code contract file doesn't exist and cannot be created.
     /// </summary>
-    CannotCreateContractFile = -2,
+    CannotCreateContractFile = 3,
 
     /// <summary>
     /// The code contract file was created but its default content could not be written.
     /// </summary>
-    ContractInitFailed = -3,
+    ContractInitFailed = 4,
 
     /// <summary>
     /// Either the documentation file or the code contract file could not be opened, or the code contract file could not be read.
     /// </summary>
-    FileOpenError = -4,
+    FileOpenError = 5,
 
     /// <summary>
     /// An error occurred in the library during the conversion process.
     /// </summary>
-    ConversionError = -5,
+    ConversionError = 6,
 
     /// <summary>
     /// An error occurred writing the code contract after a successful conversion.
     /// </summary>
-    WriteContractError = -6,
+    WriteContractError = 7,
 
     /// <summary>
     /// The code contract file does not follow the code contract file format, or its format version is not supported.
     /// </summary>
-    InvalidContractFormat = -7,
+    InvalidContractFormat = 8,
 
     /// <summary>
     /// The user pressed Ctrl+C.
     /// </summary>
-    Canceled = -8,
+    Canceled = 9,
 
     /// <summary>
     /// The pattern list could not be loaded: the pattern file could not be read, is not a valid pattern file, or contains invalid entries.
     /// </summary>
-    PatternFileError = -9,
+    PatternFileError = 10,
 }
