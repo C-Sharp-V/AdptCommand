@@ -18,7 +18,9 @@ The application is distributed as a dotnet tool, see the [Packaging](#packaging)
 
 All classes representing objects manipulated by the ADPT are imported from the data model package, specified in [this document][data-model-spec].
 
-The application uses version 4.0 of the library, whose API can be found in [the ADPT core library specification][adpt-core-spec]. In this version, the library has no built-in list of known patterns: the application provides one, see the [Pattern List](#pattern-list) section. Patterns are also independent of the position of the parameters in the method, and the messages sent by `PrintPatternsAsync` print them in canonical form: the same sentence written for different parameters is printed and counted as a single pattern.
+The application uses version 4.2 of the library, whose API can be found in [the ADPT core library specification][adpt-core-spec]. Since version 4.0, the library has no built-in list of known patterns: the application provides one, see the [Pattern List](#pattern-list) section. Patterns are also independent of the position of the parameters in the method, and the messages sent by `PrintPatternsAsync` print them in canonical form: the same sentence written for different parameters is printed and counted as a single pattern.
+
+Version 4.2 of the library supports the `<nothrow>` documentation element, which declares that a method throws no exception other than those of its preconditions, and sets the `NoThrow` member of its method contract. The application needs no specific code for it: an invalid `<nothrow>` element, or one that contradicts the documentation or the code contract of its method, is a conversion error reported by the library like any other.
 
 The `Converter` instance (from the library) used to perform the conversion is an `IDisposable` object and must be disposed before the application exits.
 
