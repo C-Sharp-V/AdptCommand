@@ -122,12 +122,13 @@ internal sealed class EnvelopeTests
         Assert.That(Output.ErrorText, Is.Empty);
     }
 
-    [TestCase("2.0")]
-    [TestCase("1.0.0")]
-    [TestCase("1")]
-    [TestCase("1.0 ")]
-    [TestCase(" 1.0")]
-    [TestCase("v1.0")]
+    [TestCase("1.0")]
+    [TestCase("2.0.0")]
+    [TestCase("2")]
+    [TestCase("2.0 ")]
+    [TestCase(" 2.0")]
+    [TestCase("v2.0")]
+    [TestCase("3.0")]
     public async Task TestUnsupportedFormatVersion(string version)
     {
         string Envelope = $$"""{"FormatVersion":"{{version}}",{{ContractProperty}}}""";
@@ -149,7 +150,7 @@ internal sealed class EnvelopeTests
     [Test]
     public async Task TestUnsupportedFormatVersionQuiet()
     {
-        const string Envelope = $$"""{"FormatVersion":"2.0",{{ContractProperty}}}""";
+        const string Envelope = $$"""{"FormatVersion":"1.0",{{ContractProperty}}}""";
 
         using TestFolder Folder = new();
         string DocumentationPath = Folder.WriteText(Sample.DocumentationFileName, Sample.ValidDocumentation);

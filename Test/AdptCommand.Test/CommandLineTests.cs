@@ -83,6 +83,7 @@ internal sealed class CommandLineTests
     [TestCase("--unknown")]
     [TestCase("--unknown -q")]
     [TestCase("--unknown --quiet-errors")]
+    [TestCase("--display-altered-methods")]
     public async Task TestUnknownOption(string options)
     {
         using TestFolder Folder = new();

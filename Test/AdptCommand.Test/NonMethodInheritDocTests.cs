@@ -60,7 +60,7 @@ internal sealed class NonMethodInheritDocTests
         Assert.That(SecondOutput.ErrorText, Is.Empty);
         Assert.That(FirstMethodList, Has.Length.EqualTo(2));
         Assert.That(FirstMethodList[1].Signature, Is.EqualTo(FormatSignature));
-        Assert.That(FirstMethodList[1].Preconditions, Has.Length.EqualTo(1));
+        Assert.That(FirstMethodList[1].Contract.Preconditions, Has.Length.EqualTo(1));
         Assert.That(SecondMethodList, Is.EqualTo(FirstMethodList));
         Assert.That(SecondOutput.OutLines, Does.Contain("Number of methods: 1."));
     }

@@ -33,10 +33,10 @@ internal sealed class NoThrowTests
         Assert.That(Code, Is.EqualTo((int)ExitCode.Success));
         Assert.That(Output.ErrorText, Is.Empty);
         Assert.That(Method.Signature, Is.EqualTo(ReadSignature));
-        Assert.That(Method.NoThrow, Is.True);
-        Assert.That(Method.Preconditions, Is.Empty);
-        Assert.That(Method.Postconditions, Is.Empty);
-        Assert.That(Method.Exceptions, Is.Empty);
+        Assert.That(Method.Contract.NoThrow, Is.True);
+        Assert.That(Method.Contract.Preconditions, Is.Empty);
+        Assert.That(Method.Contract.Postconditions, Is.Empty);
+        Assert.That(Method.Contract.Exceptions, Is.Empty);
     }
 
     [Test]
@@ -54,14 +54,14 @@ internal sealed class NoThrowTests
         using IDisposable Scope = Assert.EnterMultipleScope();
         Assert.That(Code, Is.EqualTo((int)ExitCode.Success));
         Assert.That(Output.ErrorText, Is.Empty);
-        Assert.That(Method.NoThrow, Is.True);
-        Assert.That(Method.Preconditions, Has.Length.EqualTo(1));
-        Assert.That(Method.Preconditions[0].Condition, Is.EqualTo("text is not null"));
-        Assert.That(Method.Preconditions[0].Source, Is.EqualTo(ConditionSource.Declared));
+        Assert.That(Method.Contract.NoThrow, Is.True);
+        Assert.That(Method.Contract.Preconditions, Has.Length.EqualTo(1));
+        Assert.That(Method.Contract.Preconditions[0].Condition, Is.EqualTo("text is not null"));
+        Assert.That(Method.Contract.Preconditions[0].Source, Is.EqualTo(ConditionSource.Declared));
     }
 
     [TestCase("-a")]
-    [TestCase("--display-altered-methods")]
+    [TestCase("--display-altered-members")]
     public async Task TestNoThrowDisplayedAsAltered(string option)
     {
         using TestFolder Folder = new();
@@ -90,7 +90,7 @@ internal sealed class NoThrowTests
         using IDisposable Scope = Assert.EnterMultipleScope();
         Assert.That(Code, Is.EqualTo((int)ExitCode.Success));
         Assert.That(Output.ErrorText, Is.Empty);
-        Assert.That(Method.NoThrow, Is.True);
+        Assert.That(Method.Contract.NoThrow, Is.True);
     }
 
     [TestCase("<returns>The text read.</returns>")]
@@ -108,7 +108,7 @@ internal sealed class NoThrowTests
         using IDisposable Scope = Assert.EnterMultipleScope();
         Assert.That(Code, Is.EqualTo((int)ExitCode.Success));
         Assert.That(Output.ErrorText, Is.Empty);
-        Assert.That(Method.NoThrow, Is.True);
+        Assert.That(Method.Contract.NoThrow, Is.True);
     }
 
     [TestCase(ThrowingException)]
@@ -126,7 +126,7 @@ internal sealed class NoThrowTests
         using IDisposable Scope = Assert.EnterMultipleScope();
         Assert.That(Code, Is.EqualTo((int)ExitCode.Success));
         Assert.That(Output.ErrorText, Is.Empty);
-        Assert.That(Method.NoThrow, Is.False);
+        Assert.That(Method.Contract.NoThrow, Is.False);
     }
 
     [Test]
@@ -143,8 +143,8 @@ internal sealed class NoThrowTests
         using IDisposable Scope = Assert.EnterMultipleScope();
         Assert.That(Code, Is.EqualTo((int)ExitCode.Success));
         Assert.That(Output.ErrorText, Is.Empty);
-        Assert.That(Method.InheritDoc, Is.EqualTo(FullMethodName.Empty));
-        Assert.That(Method.NoThrow, Is.False);
+        Assert.That(Method.InheritDoc, Is.EqualTo(FullMemberName.Empty));
+        Assert.That(Method.Contract.NoThrow, Is.False);
     }
 
     [TestCase("""<nothrow kind="all"/>""")]
@@ -250,11 +250,11 @@ internal sealed class NoThrowTests
 
     private static string CreateContract(ImmutableArray<FullTypeName> exceptions, bool noThrow)
     {
-        MethodContract Method = new(ReadSignature, InheritDoc: null, Preconditions: [], Postconditions: [], exceptions, noThrow);
+        MethodContract Method = new(ReadSignature, InheritDoc: null, new MemberContract(Preconditions: [], Postconditions: [], exceptions, noThrow));
         AssemblyContract Contract = new(Hash: string.Empty,
                                         Sample.AssemblyName,
                                         Version: string.Empty,
-                                        [new NamespaceContract(NamespaceName, [new TypeContract(TypeFullName, [Method])])]);
+                                        [new NamespaceContract(NamespaceName, [new TypeContract(TypeFullName, [Method], Properties: [])])]);
 
         return Sample.Wrap(Sample.SerializeContract(Contract));
     }

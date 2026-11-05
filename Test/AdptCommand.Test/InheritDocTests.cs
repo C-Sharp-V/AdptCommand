@@ -45,7 +45,7 @@ internal sealed class InheritDocTests
         Assert.That(Output.ErrorText, Is.Empty);
         Assert.That(MethodList, Has.Length.EqualTo(1));
         Assert.That(MethodList[0].Signature, Is.EqualTo(MethodSignature));
-        Assert.That(MethodList[0].InheritDoc, Is.EqualTo(FullMethodName.Empty));
+        Assert.That(MethodList[0].InheritDoc, Is.EqualTo(FullMemberName.Empty));
     }
 
     [Test]

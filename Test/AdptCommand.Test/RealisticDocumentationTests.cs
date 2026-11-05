@@ -30,7 +30,7 @@ internal sealed class RealisticDocumentationTests
 
         using IDisposable Scope = Assert.EnterMultipleScope();
         Assert.That(Code, Is.EqualTo((int)ExitCode.Success));
-        Assert.That(Method?.Preconditions.Select(p => p.Condition), Is.EqualTo(conditions));
+        Assert.That(Method?.Contract.Preconditions.Select(p => p.Condition), Is.EqualTo(conditions));
         Assert.That(Output.ErrorText, Is.Empty);
     }
 
@@ -46,7 +46,7 @@ internal sealed class RealisticDocumentationTests
 
         using IDisposable Scope = Assert.EnterMultipleScope();
         Assert.That(Code, Is.EqualTo((int)ExitCode.Success));
-        Assert.That(Method?.InheritDoc, Is.EqualTo(FullMethodName.Empty));
+        Assert.That(Method?.InheritDoc, Is.EqualTo(FullMemberName.Empty));
     }
 
     [Test]
@@ -77,10 +77,10 @@ internal sealed class RealisticDocumentationTests
 
         using IDisposable Scope = Assert.EnterMultipleScope();
         Assert.That(Code, Is.EqualTo((int)ExitCode.Success));
-        Assert.That(Method?.Preconditions.Select(p => p.Condition), Is.EqualTo(["value is not null", "position >= 0 && position <= Text.Length"]));
-        Assert.That(Method?.Preconditions.Select(p => p.Source), Is.EqualTo([ConditionSource.Inferred, ConditionSource.Declared]));
-        Assert.That(Method?.Postconditions.Select(p => p.Condition), Is.EqualTo(["Text is not null", "Text.Length == Old(Text.Length) + value.Length"]));
-        Assert.That(Method?.Postconditions.Select(p => p.Source), Is.EqualTo([ConditionSource.Manual, ConditionSource.Declared]));
+        Assert.That(Method?.Contract.Preconditions.Select(p => p.Condition), Is.EqualTo(["value is not null", "position >= 0 && position <= Text.Length"]));
+        Assert.That(Method?.Contract.Preconditions.Select(p => p.Source), Is.EqualTo([ConditionSource.Inferred, ConditionSource.Declared]));
+        Assert.That(Method?.Contract.Postconditions.Select(p => p.Condition), Is.EqualTo(["Text is not null", "Text.Length == Old(Text.Length) + value.Length"]));
+        Assert.That(Method?.Contract.Postconditions.Select(p => p.Source), Is.EqualTo([ConditionSource.Manual, ConditionSource.Declared]));
     }
 
     [Test]
@@ -95,8 +95,8 @@ internal sealed class RealisticDocumentationTests
 
         using IDisposable Scope = Assert.EnterMultipleScope();
         Assert.That(Code, Is.EqualTo((int)ExitCode.Success));
-        Assert.That(Method?.Preconditions.Select(p => p.Description), Is.EqualTo(["""<paramref name="class" /> is <see langword="null" />."""]));
-        Assert.That(Method?.Preconditions.Select(p => p.Source), Is.EqualTo([ConditionSource.Inferred]));
+        Assert.That(Method?.Contract.Preconditions.Select(p => p.Description), Is.EqualTo(["""<paramref name="class" /> is <see langword="null" />."""]));
+        Assert.That(Method?.Contract.Preconditions.Select(p => p.Source), Is.EqualTo([ConditionSource.Inferred]));
     }
 
     [Test]
@@ -111,8 +111,8 @@ internal sealed class RealisticDocumentationTests
 
         using IDisposable Scope = Assert.EnterMultipleScope();
         Assert.That(Code, Is.EqualTo((int)ExitCode.Success));
-        Assert.That(Method?.Preconditions.Select(p => p.Condition), Is.EqualTo(["text is not null"]));
-        Assert.That(Method?.Preconditions.Select(p => p.Source), Is.EqualTo([ConditionSource.Inferred]));
+        Assert.That(Method?.Contract.Preconditions.Select(p => p.Condition), Is.EqualTo(["text is not null"]));
+        Assert.That(Method?.Contract.Preconditions.Select(p => p.Source), Is.EqualTo([ConditionSource.Inferred]));
     }
 
     [Test]

@@ -44,6 +44,7 @@ internal sealed class ConversionTests
     private static readonly string[] Stats =
     [
         "Number of methods: 17.",
+        "Number of properties: 1.",
         "Number of patterns converted: 16.",
         "Number of patterns not converted: 1.",
         "Number of methods for which at least one pattern was converted: 12.",
@@ -86,8 +87,8 @@ internal sealed class ConversionTests
     }
 
     [TestCase("-a")]
-    [TestCase("--display-altered-methods")]
-    public async Task TestDisplayAlteredMethods(string option)
+    [TestCase("--display-altered-members")]
+    public async Task TestDisplayAlteredMembers(string option)
     {
         using TestFolder Folder = new();
         string[] Arguments = CreateRealistic(Folder);

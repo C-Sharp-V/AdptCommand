@@ -36,6 +36,7 @@ internal sealed class ExtensionBlockTests
     private static readonly string[] Stats =
     [
         "Number of methods: 7.",
+        "Number of properties: 0.",
         "Number of patterns converted: 9.",
         "Number of patterns not converted: 0.",
         "Number of methods for which at least one pattern was converted: 6.",
@@ -91,7 +92,7 @@ internal sealed class ExtensionBlockTests
 
         using IDisposable Scope = Assert.EnterMultipleScope();
         Assert.That(Code, Is.EqualTo((int)ExitCode.Success));
-        Assert.That(Method?.Preconditions.Select(p => p.Condition), Is.EqualTo(conditions));
+        Assert.That(Method?.Contract.Preconditions.Select(p => p.Condition), Is.EqualTo(conditions));
     }
 
     [Test]
@@ -111,7 +112,7 @@ internal sealed class ExtensionBlockTests
 
         using IDisposable Scope = Assert.EnterMultipleScope();
         Assert.That(Code, Is.EqualTo((int)ExitCode.Success));
-        Assert.That(Method?.InheritDoc, Is.EqualTo(new FullMethodName(Namespace, TypeName, InheritedSignature)));
+        Assert.That(Method?.InheritDoc, Is.EqualTo(new FullMemberName(Namespace, TypeName, InheritedSignature)));
     }
 
     [Test]

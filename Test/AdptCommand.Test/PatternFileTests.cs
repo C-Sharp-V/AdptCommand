@@ -17,6 +17,7 @@ internal sealed class PatternFileTests
     private static readonly string[] EmptyListStats =
     [
         "Number of methods: 17.",
+        "Number of properties: 1.",
         "Number of patterns converted: 0.",
         "Number of patterns not converted: 17.",
         "Number of methods for which at least one pattern was converted: 0.",

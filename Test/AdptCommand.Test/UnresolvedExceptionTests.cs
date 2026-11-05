@@ -33,7 +33,7 @@ internal sealed class UnresolvedExceptionTests
         Assert.That(Output.ErrorText, Is.Empty);
         Assert.That(MethodList, Has.Length.EqualTo(1));
         Assert.That(MethodList[0].Signature, Is.EqualTo(ReadSignature));
-        Assert.That(MethodList[0].Preconditions, Has.Length.EqualTo(1));
+        Assert.That(MethodList[0].Contract.Preconditions, Has.Length.EqualTo(1));
     }
 
     [Test]

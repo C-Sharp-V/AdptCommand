@@ -18,6 +18,7 @@ internal sealed class QuietWarningsTests
     private static readonly string[] Stats =
     [
         "Number of methods: 1.",
+        "Number of properties: 0.",
         "Number of patterns converted: 1.",
         "Number of patterns not converted: 0.",
         "Number of methods for which at least one pattern was converted: 1.",

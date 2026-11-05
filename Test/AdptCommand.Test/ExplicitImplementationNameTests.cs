@@ -90,7 +90,7 @@ internal sealed class ExplicitImplementationNameTests
         Assert.That(Output.ErrorText, Is.Empty);
         Assert.That(MethodList, Has.Length.EqualTo(1));
         Assert.That(MethodList[0].Signature, Is.EqualTo(MethodSignature));
-        Assert.That(MethodList[0].InheritDoc, Is.EqualTo(new FullMethodName("Ns", "Base", CompilerSignature)));
+        Assert.That(MethodList[0].InheritDoc, Is.EqualTo(new FullMemberName("Ns", "Base", CompilerSignature)));
     }
 
     [Test]

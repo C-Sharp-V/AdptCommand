@@ -54,9 +54,9 @@ internal sealed class ExtendedParameterTests
         Assert.That(Output.ErrorText, Is.Empty);
         Assert.That(MethodList, Has.Length.EqualTo(2));
         Assert.That(MethodList[0].Signature, Is.EqualTo(ReadSignature));
-        Assert.That(MethodList[0].Preconditions, Has.Length.EqualTo(1));
+        Assert.That(MethodList[0].Contract.Preconditions, Has.Length.EqualTo(1));
         Assert.That(MethodList[1].Signature, Is.EqualTo(WriteSignature));
-        Assert.That(MethodList[1].InheritDoc, Is.EqualTo(new FullMethodName(InheritedNamespace, InheritedTypeName, InheritedSignature)));
+        Assert.That(MethodList[1].InheritDoc, Is.EqualTo(new FullMemberName(InheritedNamespace, InheritedTypeName, InheritedSignature)));
     }
 
     [Test]
