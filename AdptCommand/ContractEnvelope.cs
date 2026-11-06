@@ -12,9 +12,23 @@ using CSharpV.Models;
 internal static class ContractEnvelope
 {
     /// <summary>
-    /// The current, and only supported, version of the file format.
+    /// The current version of the file format, written in every envelope.
     /// </summary>
-    internal const string CurrentFormatVersion = "2.0";
+    internal const string CurrentFormatVersion = "2.1";
+
+    /// <summary>
+    /// The previous version of the file format, still accepted when reading an envelope.
+    /// </summary>
+    internal const string PreviousFormatVersion = "2.0";
+
+    /// <summary>
+    /// Checks whether a format version read from an envelope is supported.
+    /// </summary>
+    /// <param name="formatVersion">The format version.</param>
+    /// <returns><see langword="true"/> if <paramref name="formatVersion"/> is the current or the previous format version, using an ordinal comparison; otherwise, <see langword="false"/>.</returns>
+    internal static bool IsSupportedFormatVersion(string formatVersion)
+        => string.Equals(formatVersion, CurrentFormatVersion, StringComparison.Ordinal) ||
+           string.Equals(formatVersion, PreviousFormatVersion, StringComparison.Ordinal);
 
     /// <summary>
     /// Reads an envelope.

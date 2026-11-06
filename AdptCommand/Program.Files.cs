@@ -64,7 +64,7 @@ internal partial class Program
             return false;
         }
 
-        if (!string.Equals(FormatVersion, ContractEnvelope.CurrentFormatVersion, StringComparison.Ordinal))
+        if (!ContractEnvelope.IsSupportedFormatVersion(FormatVersion))
         {
             printer.PrintError($"File '{ContractPath}' has unsupported format version '{FormatVersion}'.");
             code = ExitCode.InvalidContractFormat;

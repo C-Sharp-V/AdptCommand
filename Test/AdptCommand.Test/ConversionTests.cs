@@ -87,8 +87,8 @@ internal sealed class ConversionTests
     }
 
     [TestCase("-a")]
-    [TestCase("--display-altered-members")]
-    public async Task TestDisplayAlteredMembers(string option)
+    [TestCase("--display-altered-contracts")]
+    public async Task TestDisplayAlteredContracts(string option)
     {
         using TestFolder Folder = new();
         string[] Arguments = CreateRealistic(Folder);

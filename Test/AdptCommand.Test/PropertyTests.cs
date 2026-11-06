@@ -75,7 +75,7 @@ internal sealed class PropertyTests
     }
 
     [TestCase("-a")]
-    [TestCase("--display-altered-members")]
+    [TestCase("--display-altered-contracts")]
     public async Task TestAlteredPropertiesDisplayed(string option)
     {
         using TestFolder Folder = new();

@@ -112,10 +112,10 @@ internal partial class Program(IFileOperations files)
     public bool IsNoStats { get; init; }
 
     /// <summary>
-    /// Gets a value indicating whether altered members are displayed. The default is <see langword="false"/>.
+    /// Gets a value indicating whether altered contracts are displayed. The default is <see langword="false"/>.
     /// </summary>
-    [Option("-a|--display-altered-members", CommandOptionType.NoValue, Description = "Displays each method, property or indexer whose contract is added to or modified in the code contract file.")]
-    public bool IsDisplayAlteredMembers { get; init; }
+    [Option("-a|--display-altered-contracts", CommandOptionType.NoValue, Description = "Displays each type, method, property or indexer whose contract is added to or modified in the code contract file.")]
+    public bool IsDisplayAlteredContracts { get; init; }
 
     /// <summary>
     /// Gets a value indicating whether error messages are not displayed. The default is <see langword="false"/>.

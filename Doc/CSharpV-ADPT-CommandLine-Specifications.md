@@ -18,7 +18,7 @@ The application is distributed as a dotnet tool, see the [Packaging](#packaging)
 
 All classes representing objects manipulated by the ADPT are imported from the data model package, specified in [this document][data-model-spec].
 
-The application uses version 5.1 of the library, whose API can be found in [the ADPT core library specification][adpt-core-spec]. Since version 4.0, the library has no built-in list of known patterns: the application provides one, see the [Pattern List](#pattern-list) section. Patterns are also independent of the position of the parameters in the method, and the messages sent by `PrintPatternsAsync` print them in canonical form: the same sentence written for different parameters is printed and counted as a single pattern.
+The application uses version 6.0 of the library, whose API can be found in [the ADPT core library specification][adpt-core-spec]. Since version 4.0, the library has no built-in list of known patterns: the application provides one, see the [Pattern List](#pattern-list) section. Patterns are also independent of the position of the parameters in the method, and the messages sent by `PrintPatternsAsync` print them in canonical form: the same sentence written for different parameters is printed and counted as a single pattern.
 
 Version 4.2 of the library supports the `<nothrow>` documentation element, which declares that a method throws no exception other than those of its preconditions, and sets the `NoThrow` member of its method contract. The application needs no specific code for it: an invalid `<nothrow>` element, or one that contradicts the documentation or the code contract of its method, is a conversion error reported by the library like any other.
 
@@ -29,6 +29,10 @@ Version 5.0 of the library adds support for constructors, properties and indexer
 + The code contract follows version 3.0 of the data model. The format of the code contract file therefore changes to version `2.0`, see the [Code Contract File Format](#code-contract-file-format) section. Version `1.0`, written by previous versions of the application, is abandoned: a file with this version is rejected, and its code contract must be migrated, or the file deleted so that a new one is created.
 
 Version 5.1 of the library skips the methods and properties whose declaring type is not documented, and the marker types of extension blocks declared in a static class that is not documented, instead of reporting an error. It sends a message with `LogLevel.Warning` for each of them, which, like any other warning, is not printed if `--quiet-warnings` is set. The other members of the documentation file are converted, and the code contract of an undocumented type is kept unchanged, with the contracts of its skipped members. The application needs no specific code for this change: a documentation file that version 5.0 of the library converted is converted with the same result, and one that failed only because of an undocumented declaring type is now converted.
+
+Version 6.0 of the library adds support for type invariants: the `<invariant>` elements of a type are converted to the `Invariants` member of its type contract. It uses version 4.0 of the data model. The application needs no specific code for most of these changes: an invalid `<invariant>` element is a conversion error reported by the library like any other. Some of them are visible to the user:
++ The `DisplayAlteredMembers` member of the converter options is renamed `DisplayAlteredContracts`, and its messages also cover types whose contract is added or whose invariants change, in the form `<namespace>.<type>.`. The option that sets it is therefore named `--display-altered-contracts`, see the [Command Line Options](#command-line-options) section. It replaces `--display-altered-members`, which is no longer accepted.
++ The code contract follows version 4.0 of the data model. The format of the code contract file therefore changes to version `2.1`, see the [Code Contract File Format](#code-contract-file-format) section. Version `2.0`, written by previous versions of the application, is still accepted: its code contract is deserialized by the library with no invariants, and the file is written back with version `2.1`.
 
 The `Converter` instance (from the library) used to perform the conversion is an `IDisposable` object and must be disposed before the application exits.
 
@@ -82,9 +86,9 @@ Optional arguments:
 + `--verbose` (shortcut: `-v`): if set, prints messages of all levels, see [Displaying Messages](#displaying-messages).
 + `--max-pattern-to-display` (no shortcut): the maximum number of patterns to display on the console, the default value is 10. Values that are not a number or are less than zero are rejected by the `McMaster.Extensions.CommandLineUtils` package (exit code `InvalidCommandLine`). In that case, the error message to use for values that are not a number is the standard message from the package, and for negative values is `Invalid Max Pattern value.`. If the value is 0, no pattern is displayed.
 + `--no-stats` (shortcut: `-n`): if set, disables the display of stats.
-+ `--display-altered-members` (shortcut: `-a`): if set, displays the namespace, class and member signature on the console for each method, property or indexer when its contract is added to or modified in the code contract file.
++ `--display-altered-contracts` (shortcut: `-a`): if set, displays the namespace, class and member signature on the console for each method, property or indexer when its contract is added to or modified in the code contract file, and the namespace and class for each type when its contract is added or its invariants are modified.
 + `--quiet-errors` (shortcut: `-q`): if set, messages printed to `stderr` are not displayed. This applies only to error messages printed after the command line is parsed. An invalid command line, such as one with an unknown option, is reported whether `--quiet-errors` is set or not.
-+ `--quiet-warnings` (shortcut: `-w`): if set, messages with `LogLevel.Warning` are not displayed, whether `--verbose` is set or not. Messages of other levels, patterns, stats and altered members are displayed as without this option.
++ `--quiet-warnings` (shortcut: `-w`): if set, messages with `LogLevel.Warning` are not displayed, whether `--verbose` is set or not. Messages of other levels, patterns, stats and altered contracts are displayed as without this option.
 + `--patterns <path>` (no shortcut): the path to a pattern file. If set, the pattern list read from this file replaces the default list, see the [Pattern List](#pattern-list) section.
 
 ## Displaying Messages
@@ -122,7 +126,7 @@ The application works as follows:
 + An instance of the `Converter` class is created using method `ConverterFactory.Create` of the library.
   * The class is initialized with the documentation file stream, the code contract memory stream, and in the converter options:
     - `Version`: the assembly version, obtained either when the code contract file was created or when streams were opened.
-    - `DisplayAlteredMembers`: `true` if `--display-altered-members` is specified, `false` otherwise.
+    - `DisplayAlteredContracts`: `true` if `--display-altered-contracts` is specified, `false` otherwise.
     - `JsonOptions`: `null`, to use the default options.
     - `Patterns`: the pattern list loaded in the first step.
     - `Culture` is not set: the application uses the default value, the current culture.
@@ -188,14 +192,14 @@ An `OperationCanceledException` thrown while cancellation was not requested is h
 The code contract file is a JSON document, called the envelope, that holds the serialized code contract and the version of the file format. The library only handles the serialized code contract: the application removes the envelope before calling the library, and adds it back when writing the result.
 
 The envelope is a JSON object with exactly two properties, with case-sensitive names:
-+ `FormatVersion`: a string, the version of the file format. The current and only supported version is `2.0`. It is compared to `2.0` using an ordinal comparison.
-+ `Contract`: a JSON object, the code contract serialized as specified in version 3.0 of [the data model specification][data-model-spec].
++ `FormatVersion`: a string, the version of the file format. The current version is `2.1`, and the supported versions are `2.0` and `2.1`. It is compared to each of them using an ordinal comparison.
++ `Contract`: a JSON object, the code contract serialized as specified in version 4.0 of [the data model specification][data-model-spec].
 
 For example, with the serialized code contract elided:
 
 ```
 {
-  "FormatVersion": "2.0",
+  "FormatVersion": "2.1",
   "Contract": { ... }
 }
 ```
@@ -209,10 +213,12 @@ When reading an envelope:
 When writing an envelope:
 + The content is UTF-8 encoded, without a byte order mark.
 + The envelope is indented with two spaces, and the file does not end with a new line.
-+ `FormatVersion` is written first, with the value `2.0`, then `Contract`.
++ `FormatVersion` is written first, with the value `2.1`, then `Contract`. This is also the case when the file read had format version `2.0`.
 + When updating an existing code contract file, the value of `Contract` is the serialized code contract, copied verbatim, without being deserialized and serialized again. Its own indentation is therefore the one chosen by the library.
 
 Version `1.0` of the format, written by the versions of the application that used version 4.2 of the library or earlier, held a code contract that follows version 2.0 of the data model. It is abandoned and not accepted: a file with format version `1.0` is rejected with the error for an unsupported format version, and exit code `InvalidContractFormat`. The application does not migrate it.
+
+Version `2.0` of the format, written by the versions of the application that used version 5.0 or 5.1 of the library, holds a code contract that follows version 3.0 of the data model. It is still accepted, since version 4.0 of the data model deserializes a type contract without an `Invariants` member with an empty collection. Its `Contract` value is passed to the library unchanged, and the file is written back with format version `2.1`. Once written back, the file can no longer be read by these previous versions of the application.
 
 A future version of the application that changes the file format will use a different format version, and specify which previous versions it accepts.
 

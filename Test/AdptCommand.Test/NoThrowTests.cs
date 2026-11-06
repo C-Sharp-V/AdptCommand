@@ -61,7 +61,7 @@ internal sealed class NoThrowTests
     }
 
     [TestCase("-a")]
-    [TestCase("--display-altered-members")]
+    [TestCase("--display-altered-contracts")]
     public async Task TestNoThrowDisplayedAsAltered(string option)
     {
         using TestFolder Folder = new();
@@ -254,7 +254,7 @@ internal sealed class NoThrowTests
         AssemblyContract Contract = new(Hash: string.Empty,
                                         Sample.AssemblyName,
                                         Version: string.Empty,
-                                        [new NamespaceContract(NamespaceName, [new TypeContract(TypeFullName, [Method], Properties: [])])]);
+                                        [new NamespaceContract(NamespaceName, [new TypeContract(TypeFullName, Invariants: [], [Method], Properties: [])])]);
 
         return Sample.Wrap(Sample.SerializeContract(Contract));
     }

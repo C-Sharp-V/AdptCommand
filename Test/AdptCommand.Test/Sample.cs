@@ -16,7 +16,8 @@ internal static class Sample
     public const string DocumentationFileName = $"{AssemblyName}.xml";
     public const string AssemblyFileName = $"{AssemblyName}.dll";
     public const string ContractFileName = $"{AssemblyName}.json";
-    public const string FormatVersion = "2.0";
+    public const string FormatVersion = "2.1";
+    public const string PreviousFormatVersion = "2.0";
     public const string ValidDocumentation = $"""<?xml version="1.0"?><doc><assembly><name>{AssemblyName}</name></assembly><members></members></doc>""";
     public const string NoAssemblyNameDocumentation = """<?xml version="1.0"?><doc><assembly></assembly><members></members></doc>""";
     public const string NotXmlDocumentation = "This is not XML.";

@@ -68,7 +68,7 @@ internal partial class Program
             return FormatCode;
 
         string Version = AssemblyVersionReader.Read(DocumentationPath);
-        ConverterOptions Options = new() { Version = Version, DisplayAlteredMembers = IsDisplayAlteredMembers, Patterns = patterns };
+        ConverterOptions Options = new() { Version = Version, DisplayAlteredContracts = IsDisplayAlteredContracts, Patterns = patterns };
 
         using MemoryStream DocumentationStream = new(DocumentationContent);
         using MemoryStream ContractStream = new(ContractBytes);
