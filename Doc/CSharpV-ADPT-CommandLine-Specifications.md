@@ -18,9 +18,9 @@ The application is distributed as a dotnet tool, see the [Packaging](#packaging)
 
 All classes representing objects manipulated by the ADPT are imported from the data model package, specified in [this document][data-model-spec].
 
-The application uses version 6.0 of the library, whose API can be found in [the ADPT core library specification][adpt-core-spec]. Since version 4.0, the library has no built-in list of known patterns: the application provides one, see the [Pattern List](#pattern-list) section. Patterns are also independent of the position of the parameters in the method, and the messages sent by `PrintPatternsAsync` print them in canonical form: the same sentence written for different parameters is printed and counted as a single pattern.
+The application uses version 7.0 of the library, whose API can be found in [the ADPT core library specification][adpt-core-spec]. Since version 4.0, the library has no built-in list of known patterns: the application provides one, see the [Pattern List](#pattern-list) section. Patterns are also independent of the position of the parameters in the method, and the messages sent by `PrintPatternsAsync` print them in canonical form: the same sentence written for different parameters is printed and counted as a single pattern.
 
-Version 4.2 of the library supports the `<nothrow>` documentation element, which declares that a method throws no exception other than those of its preconditions, and sets the `NoThrow` member of its method contract. The application needs no specific code for it: an invalid `<nothrow>` element, or one that contradicts the documentation or the code contract of its method, is a conversion error reported by the library like any other.
+Version 4.2 of the library supports the `<nothrow>` documentation element, which declares that a method throws no exception other than those of its preconditions, and sets the `NoThrow` member of its method contract (the `ThrowBehavior` member since version 7.0 of the library). The application needs no specific code for it: an invalid `<nothrow>` element, or one that contradicts the documentation or the code contract of its method, is a conversion error reported by the library like any other.
 
 Version 5.0 of the library adds support for constructors, properties and indexers: the conditions of a primary constructor are converted from its method member, and the contracts of properties and indexers are written to the `Properties` member of each type contract, with one contract per accessor. It uses version 3.0 of the data model. The application needs no specific code for most of these changes, but some of them are visible to the user:
 + A property whose signature is not supported is skipped, and the library sends a message with `LogLevel.Warning`, as for a method. Like any other warning, it is not printed if `--quiet-warnings` is set.
@@ -32,7 +32,10 @@ Version 5.1 of the library skips the methods and properties whose declaring type
 
 Version 6.0 of the library adds support for type invariants: the `<invariant>` elements of a type are converted to the `Invariants` member of its type contract. It uses version 4.0 of the data model. The application needs no specific code for most of these changes: an invalid `<invariant>` element is a conversion error reported by the library like any other. Some of them are visible to the user:
 + The `DisplayAlteredMembers` member of the converter options is renamed `DisplayAlteredContracts`, and its messages also cover types whose contract is added or whose invariants change, in the form `<namespace>.<type>.`. The option that sets it is therefore named `--display-altered-contracts`, see the [Command Line Options](#command-line-options) section. It replaces `--display-altered-members`, which is no longer accepted.
-+ The code contract follows version 4.0 of the data model. The format of the code contract file therefore changes to version `2.1`, see the [Code Contract File Format](#code-contract-file-format) section. Version `2.0`, written by previous versions of the application, is still accepted: its code contract is deserialized by the library with no invariants, and the file is written back with version `2.1`.
++ The code contract follows version 4.0 of the data model. The format of the code contract file therefore changes to version `2.1`, see the [Code Contract File Format](#code-contract-file-format) section. Version `2.0`, written by previous versions of the application, is still accepted until version 7.0 of the library: its code contract is deserialized by the library with no invariants, and the file is written back with version `2.1`.
+
+Version 7.0 of the library accepts an `<inheritdoc>` element together with explicit contract elements, such as `<exception>`: the contract obtained from them completes the inherited contract. It uses version 7.0 of the data model, in which the `NoThrow` member of a member contract is replaced by `ThrowBehavior`. The application needs no specific code for the conversion itself, but the code contract file is affected:
++ The code contract follows version 7.0 of the data model. The format of the code contract file therefore changes to version `3.0`, see the [Code Contract File Format](#code-contract-file-format) section. Versions `2.0` and `2.1`, written by previous versions of the application, are abandoned: a file with one of these versions is rejected, and its code contract must be migrated, or the file deleted so that a new one is created. They are not accepted as is, since version 7.0 of the data model ignores their `NoThrow` members: a value set to `true` by hand would be silently lost.
 
 The `Converter` instance (from the library) used to perform the conversion is an `IDisposable` object and must be disposed before the application exits.
 
@@ -192,14 +195,14 @@ An `OperationCanceledException` thrown while cancellation was not requested is h
 The code contract file is a JSON document, called the envelope, that holds the serialized code contract and the version of the file format. The library only handles the serialized code contract: the application removes the envelope before calling the library, and adds it back when writing the result.
 
 The envelope is a JSON object with exactly two properties, with case-sensitive names:
-+ `FormatVersion`: a string, the version of the file format. The current version is `2.1`, and the supported versions are `2.0` and `2.1`. It is compared to each of them using an ordinal comparison.
-+ `Contract`: a JSON object, the code contract serialized as specified in version 4.0 of [the data model specification][data-model-spec].
++ `FormatVersion`: a string, the version of the file format. The current version, and the only supported one, is `3.0`. It is compared to it using an ordinal comparison.
++ `Contract`: a JSON object, the code contract serialized as specified in version 7.0 of [the data model specification][data-model-spec].
 
 For example, with the serialized code contract elided:
 
 ```
 {
-  "FormatVersion": "2.1",
+  "FormatVersion": "3.0",
   "Contract": { ... }
 }
 ```
@@ -213,12 +216,14 @@ When reading an envelope:
 When writing an envelope:
 + The content is UTF-8 encoded, without a byte order mark.
 + The envelope is indented with two spaces, and the file does not end with a new line.
-+ `FormatVersion` is written first, with the value `2.1`, then `Contract`. This is also the case when the file read had format version `2.0`.
++ `FormatVersion` is written first, with the value `3.0`, then `Contract`.
 + When updating an existing code contract file, the value of `Contract` is the serialized code contract, copied verbatim, without being deserialized and serialized again. Its own indentation is therefore the one chosen by the library.
 
 Version `1.0` of the format, written by the versions of the application that used version 4.2 of the library or earlier, held a code contract that follows version 2.0 of the data model. It is abandoned and not accepted: a file with format version `1.0` is rejected with the error for an unsupported format version, and exit code `InvalidContractFormat`. The application does not migrate it.
 
-Version `2.0` of the format, written by the versions of the application that used version 5.0 or 5.1 of the library, holds a code contract that follows version 3.0 of the data model. It is still accepted, since version 4.0 of the data model deserializes a type contract without an `Invariants` member with an empty collection. Its `Contract` value is passed to the library unchanged, and the file is written back with format version `2.1`. Once written back, the file can no longer be read by these previous versions of the application.
+Version `2.0` of the format, written by the versions of the application that used version 5.0 or 5.1 of the library, holds a code contract that follows version 3.0 of the data model. Version `2.1`, written by the versions that used version 6.0 of the library, holds a code contract that follows version 4.0 of the data model. Both are abandoned and not accepted: a file with format version `2.0` or `2.1` is rejected with the error for an unsupported format version, and exit code `InvalidContractFormat`. The application does not migrate them. Version 7.0 of the data model would deserialize their code contract, but would silently lose every `NoThrow` member set to `true`, including those written by hand, which the library cannot generate again.
+
+To migrate a file with format version `2.0` or `2.1`, set `FormatVersion` to `3.0`, and in each member contract, replace `"NoThrow": true` with `"ThrowBehavior": "NoThrow"`, and remove `"NoThrow": false`. A file with format version `2.0` has no type invariants, which is valid in version `3.0`. A `NoThrow` member left in a file with format version `3.0` is not an error: it is ignored when the library deserializes the code contract, and is no longer in the file once it is written back. Only a `NoThrow` member set to `true` that is not migrated loses information.
 
 A future version of the application that changes the file format will use a different format version, and specify which previous versions it accepts.
 

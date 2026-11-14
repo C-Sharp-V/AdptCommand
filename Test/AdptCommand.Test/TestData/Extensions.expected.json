@@ -23,7 +23,7 @@
                                 ],
                                 "Postconditions": [],
                                 "Exceptions": [],
-                                "NoThrow": false
+                                "ThrowBehavior": "Unspecified"
                             }
                         },
                         {
@@ -46,7 +46,7 @@
                                 ],
                                 "Postconditions": [],
                                 "Exceptions": [],
-                                "NoThrow": false
+                                "ThrowBehavior": "Unspecified"
                             }
                         },
                         {
@@ -63,7 +63,7 @@
                                 ],
                                 "Postconditions": [],
                                 "Exceptions": [],
-                                "NoThrow": false
+                                "ThrowBehavior": "Unspecified"
                             }
                         },
                         {
@@ -86,7 +86,7 @@
                                 ],
                                 "Postconditions": [],
                                 "Exceptions": [],
-                                "NoThrow": false
+                                "ThrowBehavior": "Unspecified"
                             }
                         },
                         {
@@ -96,7 +96,7 @@
                                 "Preconditions": [],
                                 "Postconditions": [],
                                 "Exceptions": [],
-                                "NoThrow": false
+                                "ThrowBehavior": "Unspecified"
                             }
                         },
                         {
@@ -119,7 +119,7 @@
                                 ],
                                 "Postconditions": [],
                                 "Exceptions": [],
-                                "NoThrow": false
+                                "ThrowBehavior": "Unspecified"
                             }
                         },
                         {
@@ -136,7 +136,7 @@
                                 ],
                                 "Postconditions": [],
                                 "Exceptions": [],
-                                "NoThrow": false
+                                "ThrowBehavior": "Unspecified"
                             }
                         }
                     ],

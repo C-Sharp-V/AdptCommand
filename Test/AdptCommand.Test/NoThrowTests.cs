@@ -33,7 +33,7 @@ internal sealed class NoThrowTests
         Assert.That(Code, Is.EqualTo((int)ExitCode.Success));
         Assert.That(Output.ErrorText, Is.Empty);
         Assert.That(Method.Signature, Is.EqualTo(ReadSignature));
-        Assert.That(Method.Contract.NoThrow, Is.True);
+        Assert.That(Method.Contract.ThrowBehavior, Is.EqualTo(ThrowBehavior.NoThrow));
         Assert.That(Method.Contract.Preconditions, Is.Empty);
         Assert.That(Method.Contract.Postconditions, Is.Empty);
         Assert.That(Method.Contract.Exceptions, Is.Empty);
@@ -54,7 +54,7 @@ internal sealed class NoThrowTests
         using IDisposable Scope = Assert.EnterMultipleScope();
         Assert.That(Code, Is.EqualTo((int)ExitCode.Success));
         Assert.That(Output.ErrorText, Is.Empty);
-        Assert.That(Method.Contract.NoThrow, Is.True);
+        Assert.That(Method.Contract.ThrowBehavior, Is.EqualTo(ThrowBehavior.NoThrow));
         Assert.That(Method.Contract.Preconditions, Has.Length.EqualTo(1));
         Assert.That(Method.Contract.Preconditions[0].Condition, Is.EqualTo("text is not null"));
         Assert.That(Method.Contract.Preconditions[0].Source, Is.EqualTo(ConditionSource.Declared));
@@ -81,7 +81,7 @@ internal sealed class NoThrowTests
     {
         using TestFolder Folder = new();
         string[] Arguments = CreateArguments(Folder, CreateDocumentation(NoThrowTag));
-        _ = Folder.WriteText(Sample.ContractFileName, CreateContract(exceptions: [], noThrow: false));
+        _ = Folder.WriteText(Sample.ContractFileName, CreateContract(exceptions: [], throwBehavior: ThrowBehavior.Unspecified));
 
         using TestConsole Output = new();
         int Code = await Program.RunAsync(Output, Arguments).ConfigureAwait(false);
@@ -90,7 +90,7 @@ internal sealed class NoThrowTests
         using IDisposable Scope = Assert.EnterMultipleScope();
         Assert.That(Code, Is.EqualTo((int)ExitCode.Success));
         Assert.That(Output.ErrorText, Is.Empty);
-        Assert.That(Method.Contract.NoThrow, Is.True);
+        Assert.That(Method.Contract.ThrowBehavior, Is.EqualTo(ThrowBehavior.NoThrow));
     }
 
     [TestCase("<returns>The text read.</returns>")]
@@ -99,7 +99,7 @@ internal sealed class NoThrowTests
     {
         using TestFolder Folder = new();
         string[] Arguments = CreateArguments(Folder, CreateDocumentation(exceptions));
-        _ = Folder.WriteText(Sample.ContractFileName, CreateContract(exceptions: [], noThrow: true));
+        _ = Folder.WriteText(Sample.ContractFileName, CreateContract(exceptions: [], throwBehavior: ThrowBehavior.NoThrow));
 
         using TestConsole Output = new();
         int Code = await Program.RunAsync(Output, Arguments).ConfigureAwait(false);
@@ -108,7 +108,7 @@ internal sealed class NoThrowTests
         using IDisposable Scope = Assert.EnterMultipleScope();
         Assert.That(Code, Is.EqualTo((int)ExitCode.Success));
         Assert.That(Output.ErrorText, Is.Empty);
-        Assert.That(Method.Contract.NoThrow, Is.True);
+        Assert.That(Method.Contract.ThrowBehavior, Is.EqualTo(ThrowBehavior.NoThrow));
     }
 
     [TestCase(ThrowingException)]
@@ -117,7 +117,7 @@ internal sealed class NoThrowTests
     {
         using TestFolder Folder = new();
         string[] Arguments = CreateArguments(Folder, CreateDocumentation(exceptions));
-        _ = Folder.WriteText(Sample.ContractFileName, CreateContract(exceptions: [], noThrow: true));
+        _ = Folder.WriteText(Sample.ContractFileName, CreateContract(exceptions: [], throwBehavior: ThrowBehavior.NoThrow));
 
         using TestConsole Output = new();
         int Code = await Program.RunAsync(Output, Arguments).ConfigureAwait(false);
@@ -126,15 +126,15 @@ internal sealed class NoThrowTests
         using IDisposable Scope = Assert.EnterMultipleScope();
         Assert.That(Code, Is.EqualTo((int)ExitCode.Success));
         Assert.That(Output.ErrorText, Is.Empty);
-        Assert.That(Method.Contract.NoThrow, Is.False);
+        Assert.That(Method.Contract.ThrowBehavior, Is.EqualTo(ThrowBehavior.MayThrow));
     }
 
     [Test]
-    public async Task TestNoThrowResetByInheritDoc()
+    public async Task TestNoThrowKeptByInheritDoc()
     {
         using TestFolder Folder = new();
         string[] Arguments = CreateArguments(Folder, CreateInheritDocDocumentation(string.Empty));
-        _ = Folder.WriteText(Sample.ContractFileName, CreateContract(exceptions: [], noThrow: true));
+        _ = Folder.WriteText(Sample.ContractFileName, CreateContract(exceptions: [], throwBehavior: ThrowBehavior.NoThrow));
 
         using TestConsole Output = new();
         int Code = await Program.RunAsync(Output, Arguments).ConfigureAwait(false);
@@ -144,7 +144,7 @@ internal sealed class NoThrowTests
         Assert.That(Code, Is.EqualTo((int)ExitCode.Success));
         Assert.That(Output.ErrorText, Is.Empty);
         Assert.That(Method.InheritDoc, Is.EqualTo(FullMemberName.Empty));
-        Assert.That(Method.Contract.NoThrow, Is.False);
+        Assert.That(Method.Contract.ThrowBehavior, Is.EqualTo(ThrowBehavior.NoThrow));
     }
 
     [TestCase("""<nothrow kind="all"/>""")]
@@ -178,9 +178,45 @@ internal sealed class NoThrowTests
     [Test]
     public async Task TestNoThrowMixedWithInheritDoc()
     {
-        const string Error = $"<inheritdoc> mixed with <param>, <exception>, <precondition>, <postcondition> or <nothrow> elements in '{MethodFullName}'.";
+        using TestFolder Folder = new();
+        string[] Arguments = CreateArguments(Folder, CreateInheritDocDocumentation(NoThrowTag));
 
-        await AssertConversionErrorAsync(CreateInheritDocDocumentation(NoThrowTag), Error).ConfigureAwait(false);
+        using TestConsole Output = new();
+        int Code = await Program.RunAsync(Output, Arguments).ConfigureAwait(false);
+        MethodContract Method = ReadMethod(Folder);
+
+        using IDisposable Scope = Assert.EnterMultipleScope();
+        Assert.That(Code, Is.EqualTo((int)ExitCode.Success));
+        Assert.That(Output.ErrorText, Is.Empty);
+        Assert.That(Method.InheritDoc, Is.EqualTo(FullMemberName.Empty));
+        Assert.That(Method.Contract.ThrowBehavior, Is.EqualTo(ThrowBehavior.NoThrow));
+        Assert.That(Method.Contract.Exceptions, Is.Empty);
+    }
+
+    [Test]
+    public async Task TestThrowingExceptionMixedWithInheritDoc()
+    {
+        using TestFolder Folder = new();
+        string[] Arguments = CreateArguments(Folder, CreateInheritDocDocumentation(ThrowingException));
+
+        using TestConsole Output = new();
+        int Code = await Program.RunAsync(Output, Arguments).ConfigureAwait(false);
+        MethodContract Method = ReadMethod(Folder);
+
+        using IDisposable Scope = Assert.EnterMultipleScope();
+        Assert.That(Code, Is.EqualTo((int)ExitCode.Success));
+        Assert.That(Output.ErrorText, Is.Empty);
+        Assert.That(Method.InheritDoc, Is.EqualTo(FullMemberName.Empty));
+        Assert.That(Method.Contract.ThrowBehavior, Is.EqualTo(ThrowBehavior.MayThrow));
+    }
+
+    [Test]
+    public async Task TestNoThrowMixedWithNonMethodInheritDoc()
+    {
+        const string Cref = $"T:{TypeFullName}";
+        const string Error = $"<inheritdoc> cref '{Cref}' mixed with <param>, <exception>, <precondition>, <postcondition> or <nothrow> elements in '{MethodFullName}'.";
+
+        await AssertConversionErrorAsync(CreateMemberDocumentation($"""<inheritdoc cref="{Cref}"/>{NoThrowTag}"""), Error).ConfigureAwait(false);
     }
 
     [Test]
@@ -190,7 +226,7 @@ internal sealed class NoThrowTests
 
         using TestFolder Folder = new();
         string[] Arguments = CreateArguments(Folder, CreateDocumentation(NoThrowTag));
-        string Contract = CreateContract(exceptions: [new FullTypeName("System", "InvalidOperationException")], noThrow: false);
+        string Contract = CreateContract(exceptions: [new FullTypeName("System", "InvalidOperationException")], throwBehavior: ThrowBehavior.Unspecified);
         _ = Folder.WriteText(Sample.ContractFileName, Contract);
 
         using TestConsole Output = new();
@@ -248,9 +284,9 @@ internal sealed class NoThrowTests
             </doc>
             """;
 
-    private static string CreateContract(ImmutableArray<FullTypeName> exceptions, bool noThrow)
+    private static string CreateContract(ImmutableArray<FullTypeName> exceptions, ThrowBehavior throwBehavior)
     {
-        MethodContract Method = new(ReadSignature, InheritDoc: null, new MemberContract(Preconditions: [], Postconditions: [], exceptions, noThrow));
+        MethodContract Method = new(ReadSignature, InheritDoc: null, new MemberContract(Preconditions: [], Postconditions: [], exceptions, throwBehavior));
         AssemblyContract Contract = new(Hash: string.Empty,
                                         Sample.AssemblyName,
                                         Version: string.Empty,

@@ -51,7 +51,7 @@
                                 "Exceptions": [
                                     { "Namespace": "System", "TypeName": "InvalidOperationException" }
                                 ],
-                                "NoThrow": false
+                                "ThrowBehavior": "Unspecified"
                             }
                         },
                         {
@@ -68,7 +68,7 @@
                                 ],
                                 "Postconditions": [],
                                 "Exceptions": [],
-                                "NoThrow": false
+                                "ThrowBehavior": "Unspecified"
                             }
                         },
                         {
@@ -80,7 +80,7 @@
                                 "Exceptions": [
                                     { "Namespace": "System", "TypeName": "InvalidOperationException" }
                                 ],
-                                "NoThrow": false
+                                "ThrowBehavior": "MayThrow"
                             }
                         },
                         {
@@ -97,7 +97,7 @@
                                 ],
                                 "Postconditions": [],
                                 "Exceptions": [],
-                                "NoThrow": false
+                                "ThrowBehavior": "Unspecified"
                             }
                         },
                         {
@@ -114,7 +114,7 @@
                                 ],
                                 "Postconditions": [],
                                 "Exceptions": [],
-                                "NoThrow": false
+                                "ThrowBehavior": "Unspecified"
                             }
                         },
                         {
@@ -140,7 +140,7 @@
                                     { "Condition": "Text.Length == Old(Text.Length) + value.Length", "Description": "The text grows by the inserted length.", "Source": "Declared" }
                                 ],
                                 "Exceptions": [],
-                                "NoThrow": false
+                                "ThrowBehavior": "Unspecified"
                             }
                         },
                         {
@@ -163,7 +163,7 @@
                                 ],
                                 "Postconditions": [],
                                 "Exceptions": [],
-                                "NoThrow": false
+                                "ThrowBehavior": "Unspecified"
                             }
                         },
                         {
@@ -180,7 +180,7 @@
                                 ],
                                 "Postconditions": [],
                                 "Exceptions": [],
-                                "NoThrow": false
+                                "ThrowBehavior": "Unspecified"
                             }
                         },
                         {
@@ -190,7 +190,7 @@
                                 "Preconditions": [],
                                 "Postconditions": [],
                                 "Exceptions": [],
-                                "NoThrow": false
+                                "ThrowBehavior": "Unspecified"
                             }
                         },
                         {
@@ -207,7 +207,7 @@
                                 ],
                                 "Postconditions": [],
                                 "Exceptions": [],
-                                "NoThrow": false
+                                "ThrowBehavior": "Unspecified"
                             }
                         }
                     ],
@@ -220,10 +220,17 @@
                             "Signature": "Read(System.Int32)",
                             "InheritDoc": { "Namespace": "Sample.Text", "TypeName": "IReader", "Signature": "Read(System.Int32)" },
                             "Contract": {
-                                "Preconditions": [],
+                                "Preconditions": [
+                                    {
+                                        "Condition": "count > 0",
+                                        "Exception": { "Namespace": "System", "TypeName": "ArgumentOutOfRangeException" },
+                                        "Description": "<paramref name=\"count\" /> is negative or zero.",
+                                        "Source": "Manual"
+                                    }
+                                ],
                                 "Postconditions": [],
                                 "Exceptions": [],
-                                "NoThrow": false
+                                "ThrowBehavior": "Unspecified"
                             }
                         }
                     ],
@@ -248,7 +255,7 @@
                                     { "Condition": "Key == key", "Description": "The key is set.", "Source": "Declared" }
                                 ],
                                 "Exceptions": [],
-                                "NoThrow": false
+                                "ThrowBehavior": "Unspecified"
                             }
                         }
                     ],
@@ -277,7 +284,7 @@
                                 ],
                                 "Postconditions": [],
                                 "Exceptions": [],
-                                "NoThrow": false
+                                "ThrowBehavior": "Unspecified"
                             }
                         },
                         {
@@ -294,7 +301,7 @@
                                 ],
                                 "Postconditions": [],
                                 "Exceptions": [],
-                                "NoThrow": false
+                                "ThrowBehavior": "Unspecified"
                             }
                         }
                     ],
@@ -317,7 +324,7 @@
                                 ],
                                 "Postconditions": [],
                                 "Exceptions": [],
-                                "NoThrow": false
+                                "ThrowBehavior": "Unspecified"
                             }
                         }
                     ],
@@ -349,7 +356,7 @@
                                 ],
                                 "Postconditions": [],
                                 "Exceptions": [],
-                                "NoThrow": false
+                                "ThrowBehavior": "Unspecified"
                             }
                         }
                     ],

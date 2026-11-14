@@ -123,15 +123,15 @@ internal sealed class EnvelopeTests
     }
 
     [TestCase("1.0")]
-    [TestCase("2.0.0")]
-    [TestCase("2")]
-    [TestCase("2.0 ")]
-    [TestCase(" 2.0")]
-    [TestCase("v2.0")]
-    [TestCase("2.1.0")]
-    [TestCase("2.1 ")]
-    [TestCase("2.2")]
-    [TestCase("3.0")]
+    [TestCase("2.0")]
+    [TestCase("2.1")]
+    [TestCase("3.0.0")]
+    [TestCase("3")]
+    [TestCase("3.0 ")]
+    [TestCase(" 3.0")]
+    [TestCase("v3.0")]
+    [TestCase("3.1")]
+    [TestCase("4.0")]
     public async Task TestUnsupportedFormatVersion(string version)
     {
         string Envelope = $$"""{"FormatVersion":"{{version}}",{{ContractProperty}}}""";
@@ -183,25 +183,6 @@ internal sealed class EnvelopeTests
         Assert.That(Code, Is.EqualTo((int)ExitCode.Success));
         Assert.That(Output.ErrorText, Is.Empty);
         Assert.That(Output.OutLines, Is.EqualTo(Sample.EmptyStats));
-    }
-
-    [Test]
-    public async Task TestPreviousFormatVersionAccepted()
-    {
-        const string Envelope = $$"""{"FormatVersion":"{{Sample.PreviousFormatVersion}}",{{ContractProperty}}}""";
-
-        using TestFolder Folder = new();
-        string DocumentationPath = Folder.WriteText(Sample.DocumentationFileName, Sample.ValidDocumentation);
-        string ContractPath = Folder.WriteText(Sample.ContractFileName, Envelope);
-
-        using TestConsole Output = new();
-        int Code = await Program.RunAsync(Output, [DocumentationPath, ContractPath]).ConfigureAwait(false);
-
-        using IDisposable Scope = Assert.EnterMultipleScope();
-        Assert.That(Code, Is.EqualTo((int)ExitCode.Success));
-        Assert.That(Output.ErrorText, Is.Empty);
-        Assert.That(Output.OutLines, Is.EqualTo(Sample.EmptyStats));
-        Assert.That(Sample.ReadFormatVersion(Folder.ReadText(Sample.ContractFileName)), Is.EqualTo(Sample.FormatVersion));
     }
 
     [Test]

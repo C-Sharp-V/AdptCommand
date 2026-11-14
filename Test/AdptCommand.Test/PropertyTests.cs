@@ -71,7 +71,7 @@ internal sealed class PropertyTests
         Assert.That(PropertyList[0].Signature, Is.EqualTo(CountSignature));
         Assert.That(PropertyList[0].GetterContract, Is.Null);
         Assert.That(PropertyList[0].SetterContract?.Preconditions.Select(p => p.Condition), Is.EqualTo([CountCondition]));
-        Assert.That(PropertyList[0].SetterContract?.NoThrow, Is.True);
+        Assert.That(PropertyList[0].SetterContract?.ThrowBehavior, Is.EqualTo(ThrowBehavior.NoThrow));
     }
 
     [TestCase("-a")]
