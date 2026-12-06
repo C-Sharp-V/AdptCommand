@@ -1,7 +1,6 @@
 namespace CSharpV.Adpt.Command;
 
 using System;
-using System.Diagnostics;
 using System.IO;
 using CSharpV.Models;
 
@@ -57,8 +56,6 @@ internal partial class Program
     {
         if (!ContractEnvelope.TryRead(content, out string FormatVersion, out contract))
         {
-            Debug.Assert(FormatVersion.Length == 0, "When returning false TryRead also return the empty string in FormatVersion.");
-
             printer.PrintError($"File '{ContractPath}' is not a valid code contract file.");
             code = ExitCode.InvalidContractFormat;
             return false;

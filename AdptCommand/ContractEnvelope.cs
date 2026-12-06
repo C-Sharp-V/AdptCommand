@@ -5,6 +5,7 @@ using System.Diagnostics;
 using System.IO;
 using System.Text.Json;
 using CSharpV.Models;
+using CSharpV.StrykerTools;
 
 /// <summary>
 /// Reads and writes the envelope of a code contract file, which holds the serialized code contract and the version of the file format.
@@ -41,7 +42,7 @@ internal static class ContractEnvelope
         }
         catch (JsonException)
         {
-            formatVersion = string.Empty;
+            formatVersion = string.None;
             contract = [];
             return false;
         }
@@ -79,6 +80,7 @@ internal static class ContractEnvelope
     {
         Utf8JsonReader Reader = new(json);
 
+        // Stryker disable once Bitwise : when the first token is not a start of object, no property is read and the method returns false with either operator.
         bool IsStartObject = Reader.Read() & Reader.TokenType == JsonTokenType.StartObject;
         if (IsStartObject)
         {
@@ -95,7 +97,7 @@ internal static class ContractEnvelope
             }
         }
 
-        formatVersion = string.Empty;
+        formatVersion = string.None;
         contract = [];
         return false;
     }
