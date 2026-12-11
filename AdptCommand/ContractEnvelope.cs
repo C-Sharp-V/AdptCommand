@@ -81,7 +81,7 @@ internal static class ContractEnvelope
         Utf8JsonReader Reader = new(json);
 
         // Stryker disable once Bitwise : when the first token is not a start of object, no property is read and the method returns false with either operator.
-        bool IsStartObject = Reader.Read() & Reader.TokenType == JsonTokenType.StartObject;
+        bool IsStartObject = Reader.Read() & (Reader.TokenType == JsonTokenType.StartObject);
         if (IsStartObject)
         {
             string? FoundVersion = null;
