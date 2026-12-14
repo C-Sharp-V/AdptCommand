@@ -219,14 +219,17 @@ internal sealed class CancellationTests
     public void TestHandlerRemovedOnDispose()
     {
         using TestConsole Output = new();
-        CancelKeyHandler Handler = new(Output);
-        int CountBeforeDispose = Output.HandlerCount;
-
-        Handler.Dispose();
+        int CountBeforeDispose = CountHandlersBeforeDispose(Output);
 
         using IDisposable Scope = Assert.EnterMultipleScope();
         Assert.That(CountBeforeDispose, Is.EqualTo(1));
         Assert.That(Output.HandlerCount, Is.Zero);
+    }
+
+    private static int CountHandlersBeforeDispose(TestConsole output)
+    {
+        using CancelKeyHandler Handler = new(output);
+        return output.HandlerCount;
     }
 
     private static string[] CreateRealistic(TestFolder folder, out string contract)
