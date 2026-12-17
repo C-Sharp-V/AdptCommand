@@ -792,6 +792,14 @@
     {
       "Pattern": "<paramref name=\"|P1|\"/> is less than zero or greater than 65535.",
       "Condition": "|P1| >= 0 && |P1| <= 65535"
+    },
+    {
+      "Pattern": "<paramref name=\"|P1|\"/> is less than <code>-1</code>.",
+      "Condition": "|P1| >= -1"
+    },
+    {
+      "Pattern": "<paramref name=\"|P1|\"/>, after its conversion to an integer millisecond value, represents a value that is less than <code>-1</code> milliseconds or greater than <see cref=\"F:System.Int32.MaxValue\">Int32.MaxValue</see> milliseconds.",
+      "Condition": "(long)|P1|.TotalMilliseconds >= -1 && (long)|P1|.TotalMilliseconds <= int.MaxValue"
     }
   ]
 }

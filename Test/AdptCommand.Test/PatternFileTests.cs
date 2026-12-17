@@ -29,7 +29,7 @@ internal sealed class PatternFileTests
     {
         PatternList Patterns = await Program.LoadDefaultPatternsAsync(CancellationToken.None).ConfigureAwait(false);
 
-        Assert.That(Patterns.Count, Is.EqualTo(198));
+        Assert.That(Patterns.Count, Is.EqualTo(200));
     }
 
     [Test]
