@@ -10,15 +10,15 @@
 
         <AssemblyName>adpt</AssemblyName>
         <RootNamespace>CSharpV.Adpt.Command</RootNamespace>
-        <Version>7.0.2</Version>
+        <Version>7.0.3</Version>
         <Authors>David Le Bansais</Authors>
         <Company>C-Sharp-V</Company>
         <Product />
         <Title>C#V ADPT Command Line Tool</Title>
         <Description>The C#V Assembly Documentation Parser Tool.</Description>
         <Copyright>Copyright © 2026 C-Sharp-V</Copyright>
-        <AssemblyVersion>7.0.2.21</AssemblyVersion>
-        <FileVersion>7.0.2.21</FileVersion>
+        <AssemblyVersion>7.0.3.22</AssemblyVersion>
+        <FileVersion>7.0.3.22</FileVersion>
         <RepositoryUrl>https://github.com/C-Sharp-V/AdptCommand</RepositoryUrl>
         <SuppressTfmSupportBuildWarnings>true</SuppressTfmSupportBuildWarnings>
 
@@ -64,10 +64,6 @@
     </ItemGroup>
 
     <ItemGroup>
-        <EmbeddedResource Include="DefaultPatterns.json" LogicalName="DefaultPatterns.json" />
-    </ItemGroup>
-    
-    <ItemGroup>
         <PackageReference Include="StyleCop.Analyzers" Version="1.3.180">
             <PrivateAssets>all</PrivateAssets>
             <IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
@@ -97,8 +93,8 @@
     </ItemGroup>
 
     <ItemGroup>
-        <PackageReference Include="C-Sharp-V.AdptCore-Debug" Version="7.0.1" Condition="'$(Configuration)|$(Platform)'=='Debug|x64'" />
-        <PackageReference Include="C-Sharp-V.AdptCore" Version="7.0.1" Condition="'$(Configuration)|$(Platform)'!='Debug|x64'" />
+        <PackageReference Include="C-Sharp-V.AdptCore-Debug" Version="8.0.0" Condition="'$(Configuration)|$(Platform)'=='Debug|x64'" />
+        <PackageReference Include="C-Sharp-V.AdptCore" Version="8.0.0" Condition="'$(Configuration)|$(Platform)'!='Debug|x64'" />
     </ItemGroup>
 
 </Project>

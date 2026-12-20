@@ -14,6 +14,9 @@ internal sealed class CancellationTests
     private const string FirstAlteredMethod = "Sample.Text.TextBuffer.#ctor(System.String).";
     private const string FirstPattern = """Pattern '<paramref name="|P1|"/> is null.' found 12 time(s).""";
     private const string FirstStat = "Number of methods: 17.";
+    private const string PatternFileName = "Patterns.json";
+    private const string PatternFormatVersion = "1.0";
+    private const string EmptyPatternFile = $$"""{"FormatVersion":"{{PatternFormatVersion}}","Patterns":[]}""";
 
     [Test]
     public async Task TestCanceledBeforeConversion()
@@ -39,15 +42,16 @@ internal sealed class CancellationTests
         using TestFolder Folder = new();
         string DocumentationPath = Folder.WriteText(Sample.DocumentationFileName, Sample.ValidDocumentation);
         string ContractPath = Folder.GetPath(Sample.ContractFileName);
+        string PatternPath = Folder.WriteText(PatternFileName, EmptyPatternFile);
 
         using TestConsole Output = new() { IsCancelKeyPressedOnSubscribe = true };
-        int Code = await Program.RunAsync(Output, [DocumentationPath, ContractPath]).ConfigureAwait(false);
+        int Code = await Program.RunAsync(Output, [DocumentationPath, ContractPath, "--patterns", PatternPath]).ConfigureAwait(false);
 
         using IDisposable Scope = Assert.EnterMultipleScope();
         Assert.That(Code, Is.EqualTo((int)ExitCode.Canceled));
         Assert.That(Output.InterceptionList, Is.EqualTo([true]));
         Assert.That(Output.ErrorLines, Is.EqualTo([CanceledError]));
-        Assert.That(Folder.GetFileNames(), Is.EqualTo([Sample.DocumentationFileName]));
+        Assert.That(Folder.GetFileNames(), Is.EqualTo([PatternFileName, Sample.DocumentationFileName]));
     }
 
     [Test]

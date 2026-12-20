@@ -9,3 +9,33 @@
 The ADPT is an application that reads and parses the documentation of .NET assemblies to extract relevant information about what methods, constructors and properties expect as input parameters. This information is obtained by parsing the `<param>` and `<exception>` documentation tags, and three custom tags: `<precondition>`, `<postcondition>` and `<nothrow>`. The purpose is to guess the method's code contract — the method's preconditions in particular, and whether it throws exceptions other than those of its preconditions.
 
 The result is merged in a code contract file that contains more information about contracts for each method and property, to update their precondition and postcondition sections.
+
+## Setup
+
+Install the tool with `dotnet`:
+
+```text
+dotnet tool install -g C-Sharp-V.AdptCommand
+```
+
+You can then invoke the tool using the following command: `adpt`.
+
+```text
+Usage: adpt [options] <documentation> <contract>
+
+Arguments:
+  documentation                   The path to the documentation file.
+  contract                        The path to the code contract file, created if it doesn't exist.
+
+Options:
+  -?|-h|--help                    Show help information.
+  -v|--verbose                    Prints messages of all levels.
+  --max-pattern-to-display        The maximum number of patterns to display.
+                                  Default value is: 10.
+  -n|--no-stats                   Disables the display of stats.
+  -a|--display-altered-contracts  Displays each type, method, property or indexer whose contract is added to or modified
+                                  in the code contract file.
+  -q|--quiet-errors               Does not display error messages.
+  -w|--quiet-warnings             Does not display warning messages.
+  --patterns <path>               The path to a pattern file that replaces the default list of patterns.
+```

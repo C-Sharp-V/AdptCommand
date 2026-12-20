@@ -5,6 +5,7 @@ using System.IO;
 using System.Threading;
 using System.Threading.Tasks;
 using CSharpV.Adpt.Core;
+using CSharpV.Adpt.Pattern;
 using McMaster.Extensions.CommandLineUtils;
 
 /// <content>
