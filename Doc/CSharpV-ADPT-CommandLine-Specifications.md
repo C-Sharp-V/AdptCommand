@@ -12,13 +12,13 @@ The command line application is a console application for the x64 platforms supp
 
 The command line application uses the `McMaster.Extensions.CommandLineUtils` package to parse the command line arguments.
 
-It also imports the ADPT library as a package, and once the arguments have been decoded, calls the library to perform the requested operations.
+It also imports the ADPT library as a package, and once the arguments have been decoded, calls the library to perform the requested operations. The ADPT library references the ADPT pattern library, specified in [this document][adpt-pattern-spec], as a package dependency: the application uses it to load the pattern list, without importing it explicitly.
 
 The application is distributed as a dotnet tool, see the [Packaging](#packaging) section. It can handle only one documentation file at a time, and performs each operation sequentially: it never makes concurrent calls to the library.
 
 All classes representing objects manipulated by the ADPT are imported from the data model package, specified in [this document][data-model-spec].
 
-The application uses version 7.0 of the library, whose API can be found in [the ADPT core library specification][adpt-core-spec]. Since version 4.0, the library has no built-in list of known patterns: the application provides one, see the [Pattern List](#pattern-list) section. Patterns are also independent of the position of the parameters in the method, and the messages sent by `PrintPatternsAsync` print them in canonical form: the same sentence written for different parameters is printed and counted as a single pattern.
+The application uses version 8.0 of the library, whose API can be found in [the ADPT core library specification][adpt-core-spec], and version 1.0 of the pattern library, whose API can be found in [the ADPT pattern library specification][adpt-pattern-spec]. Since version 4.0, the library uses no list of known patterns unless the application gives one, see the [Pattern List](#pattern-list) section. Patterns are also independent of the position of the parameters in the method, and the messages sent by `PrintPatternsAsync` print them in canonical form: the same sentence written for different parameters is printed and counted as a single pattern.
 
 Version 4.2 of the library supports the `<nothrow>` documentation element, which declares that a method throws no exception other than those of its preconditions, and sets the `NoThrow` member of its method contract (the `ThrowBehavior` member since version 7.0 of the library). The application needs no specific code for it: an invalid `<nothrow>` element, or one that contradicts the documentation or the code contract of its method, is a conversion error reported by the library like any other.
 
@@ -37,6 +37,8 @@ Version 6.0 of the library adds support for type invariants: the `<invariant>` e
 Version 7.0 of the library accepts an `<inheritdoc>` element together with explicit contract elements, such as `<exception>`: the contract obtained from them completes the inherited contract. It uses version 7.0 of the data model, in which the `NoThrow` member of a member contract is replaced by `ThrowBehavior`. The application needs no specific code for the conversion itself, but the code contract file is affected:
 + The code contract follows version 7.0 of the data model. The format of the code contract file therefore changes to version `3.0`, see the [Code Contract File Format](#code-contract-file-format) section. Versions `2.0` and `2.1`, written by previous versions of the application, are abandoned: a file with one of these versions is rejected, and its code contract must be migrated, or the file deleted so that a new one is created. They are not accepted as is, since version 7.0 of the data model ignores their `NoThrow` members: a value set to `true` by hand would be silently lost.
 
+Version 8.0 of the library moves the pattern lists to the pattern library, a separate package that the library references. The `PatternFile` and `PatternList` classes are now in the `CSharpV.Adpt.Pattern` namespace, with the same members and behavior. The pattern library also provides the default list, which the application embedded until then: the application now uses the default list of the pattern library, see the [Pattern List](#pattern-list) section. This list has the same entries as the one the application embedded, so the result of a conversion does not change, with or without `--patterns`.
+
 The `Converter` instance (from the library) used to perform the conversion is an `IDisposable` object and must be disposed before the application exits.
 
 ### Packaging
@@ -50,9 +52,9 @@ The application is packaged as a dotnet tool, with `dotnet pack`, in two variant
 
 Both variants are RID-specific tools for the x64 runtime identifiers supported by .NET 10: `win-x64`, `linux-x64`, `linux-musl-x64` and `osx-x64`. The ADPT library and data model assemblies are built for x64 only, so the arm64 runtime identifiers are not supported. Installing the tool on another platform, such as `linux-arm64`, fails, with a message from the .NET SDK that the platform is not supported. Each variant is therefore made of five packages, which are published together:
 + The package with the ID given above, which only declares the command name and the package to use for each supported platform.
-+ One package for each runtime identifier, whose ID is the ID given above followed by a dot and the runtime identifier, such as `C-Sharp-V.AdptCommand.win-x64` or `C-Sharp-V.AdptCommand.linux-x64`. Each one contains the application and the assemblies it uses: those of the release variants of the ADPT library and data model packages for the release variant, and those of their debug variants for the debug variant.
++ One package for each runtime identifier, whose ID is the ID given above followed by a dot and the runtime identifier, such as `C-Sharp-V.AdptCommand.win-x64` or `C-Sharp-V.AdptCommand.linux-x64`. Each one contains the application and the assemblies it uses: those of the release variants of the ADPT library, ADPT pattern library and data model packages for the release variant, and those of their debug variants for the debug variant.
 
-The release variant embeds the debugging information in the assembly of the application, so that the stack traces printed for an exception during the conversion (see the [Calling The Library](#calling-the-library) section) include file names and line numbers for the methods of the application. The debug variant includes the debugging information files of the application and of the ADPT library and data model assemblies, and its stack traces include file names and line numbers for the methods of all of them.
+The release variant embeds the debugging information in the assembly of the application, so that the stack traces printed for an exception during the conversion (see the [Calling The Library](#calling-the-library) section) include file names and line numbers for the methods of the application. The debug variant includes the debugging information files of the application and of the ADPT library, ADPT pattern library and data model assemblies, and its stack traces include file names and line numbers for the methods of all of them.
 
 A variant is installed either as a global tool, with `dotnet tool install --global <package ID>`, or as a local tool of a directory tree, with `dotnet tool install <package ID>` in a directory that has a tool manifest (created with `dotnet new tool-manifest`). The release variant is then started with `adpt <arguments>` as a global tool, or `dotnet adpt <arguments>` as a local tool. The debug variant is started the same way, with `adpt-debug` instead of `adpt`. Since their command names differ, both variants can be installed side by side, globally or in the same tool manifest.
 
@@ -229,18 +231,16 @@ A future version of the application that changes the file format will use a diff
 
 ### Pattern List
 
-The library converts an exception to a precondition only if its description matches a known pattern, from the pattern list given in `ConverterOptions.Patterns`. The application provides this list, either the default list or a list read from the file given with `--patterns`. Both are pattern files, in the format specified in the [Pattern File Format][adpt-core-spec-pattern-file] section of the library specification, and are loaded in the same way.
+The library converts an exception to a precondition only if its description matches a known pattern, from the pattern list given in `ConverterOptions.Patterns`. The application provides this list, either the default list of the pattern library or a list read from the file given with `--patterns`, a pattern file in the format specified in the [Pattern File Format][adpt-pattern-spec-pattern-file] section of the pattern library specification.
 
-The default list is the file `AdptCommand/DefaultPatterns.json` of the source code, with format version `1.0`, embedded as a resource of the application. Its entries are written in canonical form. They are not listed in this document: the file is the reference.
-
-The default list includes the known patterns of version 3.0 of the library, renumbered in canonical form: with the default list, every exception converted by the previous version of the application is converted to the same condition. The other entries are frequent patterns of the documentation of the .NET runtime. Since a user file has the same format, the default list can be improved in a future version of the application, from the source code or from a file provided by a user.
+The default list is specified in the [Default List][adpt-pattern-spec-default-list] section of the pattern library specification. It includes the known patterns of version 3.0 of the library, renumbered in canonical form: with the default list, every exception converted by the versions of the application that used version 3.0 of the library is converted to the same condition. Since a user file has the same format, the default list can be improved in a future version of the pattern library, from a file provided by a user.
 
 If `--patterns` is set, the list is loaded from that file, and the default list is not loaded:
 + The file is opened with read, shared access, its content is read in full, and the file is closed. If an error occurred opening or reading the file, the error `Unable to open file '{0}'.`, where `{0}` is the path given with `--patterns`, is reported and the application exits with code `PatternFileError`.
 + The application copies the content to a memory stream, calls `PatternFile.LoadAsync` with this stream and the cancellation token (see the [Cancellation](#cancellation) section), and awaits the returned task. If cancellation was requested and the method throws `OperationCanceledException`, or an exception derived from it, the operation is canceled as specified in the [Cancellation](#cancellation) section. If the method throws `JsonException`, the error `File '{0}' is not a valid pattern file: {1}`, where `{0}` is the path and `{1}` is the exception message, is reported and the application exits with code `PatternFileError`.
 + The application calls `PatternList.TryCreate` with the loaded content and a callback that reports each problem, verbatim, as an error. If the method returns `false`, the error `File '{0}' contains invalid patterns.`, where `{0}` is the path, is reported after the problems, and the application exits with code `PatternFileError`.
 
-Otherwise, the default list is loaded from the embedded resource, with the same two calls. Since the resource is part of the application, it always exists and has no problem, which a test checks: loading it never fails, except when canceled.
+Otherwise, the application uses `PatternList.Default`, the default list of the pattern library. Reading this property never fails, and does not observe the cancellation token: the default list is part of the pattern library, and is read in a time short enough not to need it.
 
 The loaded `PatternList` object is given to the converter in `ConverterOptions.Patterns`.
 
@@ -260,4 +260,6 @@ In multi-file mode the loop to process files could launch several threads to per
 
 [data-model-spec]: https://github.com/C-Sharp-V/DataModel/blob/master/Doc/DataModel-Specification.md
 [adpt-core-spec]: https://github.com/C-Sharp-V/AdptCore/blob/master/Doc/ADPT-CoreLibrary-Specifications.md
-[adpt-core-spec-pattern-file]: https://github.com/C-Sharp-V/AdptCore/blob/master/Doc/ADPT-CoreLibrary-Specifications.md#pattern-file-format
+[adpt-pattern-spec]: https://github.com/C-Sharp-V/AdptPattern/blob/master/Doc/ADPT-PatternLibrary-Specifications.md
+[adpt-pattern-spec-pattern-file]: https://github.com/C-Sharp-V/AdptPattern/blob/master/Doc/ADPT-PatternLibrary-Specifications.md#pattern-file-format
+[adpt-pattern-spec-default-list]: https://github.com/C-Sharp-V/AdptPattern/blob/master/Doc/ADPT-PatternLibrary-Specifications.md#default-list

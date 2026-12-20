@@ -2,9 +2,7 @@ namespace CSharpV.Adpt.Command.Test;
 
 using System;
 using System.IO;
-using System.Threading;
 using System.Threading.Tasks;
-using CSharpV.Adpt.Core;
 using NUnit.Framework;
 
 [TestFixture]
@@ -23,14 +21,6 @@ internal sealed class PatternFileTests
         "Number of methods for which at least one pattern was converted: 0.",
         "Number of methods for which all patterns were converted: 0.",
     ];
-
-    [Test]
-    public async Task TestDefaultPatternsLoad()
-    {
-        PatternList Patterns = await Program.LoadDefaultPatternsAsync(CancellationToken.None).ConfigureAwait(false);
-
-        Assert.That(Patterns.Count, Is.EqualTo(200));
-    }
 
     [Test]
     public async Task TestPatternsReplaceDefault()
