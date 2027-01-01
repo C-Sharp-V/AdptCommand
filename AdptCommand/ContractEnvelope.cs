@@ -42,7 +42,7 @@ internal static class ContractEnvelope
         }
         catch (JsonException)
         {
-            formatVersion = string.None;
+            formatVersion = Always.EmptyString;
             contract = [];
             return false;
         }
@@ -80,8 +80,8 @@ internal static class ContractEnvelope
     {
         Utf8JsonReader Reader = new(json);
 
-        // Stryker disable once Bitwise : when the first token is not a start of object, no property is read and the method returns false with either operator.
-        bool IsStartObject = Reader.Read() & (Reader.TokenType == JsonTokenType.StartObject);
+        _ = Reader.Read();
+        bool IsStartObject = Reader.TokenType == JsonTokenType.StartObject;
         if (IsStartObject)
         {
             string? FoundVersion = null;
@@ -97,7 +97,7 @@ internal static class ContractEnvelope
             }
         }
 
-        formatVersion = string.None;
+        formatVersion = Always.EmptyString;
         contract = [];
         return false;
     }

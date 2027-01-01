@@ -2,6 +2,7 @@ namespace CSharpV.Adpt.Command;
 
 using System;
 using System.Threading;
+using CSharpV.StrykerTools;
 using McMaster.Extensions.CommandLineUtils;
 
 /// <summary>
@@ -38,8 +39,8 @@ internal sealed class CancelKeyHandler : IDisposable
         {
             IsDisposed = true;
 
-            // Stryker disable once Statement : the source has no timer and its wait handle is never created, so disposing it frees nothing, but CA2213 requires the call.
-            Source.Dispose();
+            // The source has no timer and its wait handle is never created, so disposing of it frees nothing, but CA2213 requires the call.
+            _ = Source.DisposeAlways();
         }
     }
 
